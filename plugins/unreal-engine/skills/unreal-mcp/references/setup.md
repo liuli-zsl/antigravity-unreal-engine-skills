@@ -82,7 +82,7 @@ Antigravity's built-in `node` runtime:
 It defaults out-of-the-box to `http://127.0.0.1:8000/mcp` (UE's official
 first-setup default) and forwards tool discovery and `tools/call` to the Unreal
 Editor over Streamable HTTP. Antigravity namespaces this server as
-`antigravity-unreal-engine-skills_ue` (`mcp_antigravity-unreal-engine-skills_ue_<tool>`).
+`unreal-engine_ue` (`mcp_unreal-engine_ue_<tool>`).
 It does not support legacy HTTP+SSE endpoints. The local UE server has no token
 authentication by default; keep it on loopback.
 
@@ -122,9 +122,9 @@ For multiple concurrently running editors at the same time:
 }
 ```
 
-3. Do **not** add another global entry named `ue` or `antigravity-unreal-engine-skills_ue`, and do
+3. Do **not** add another global entry named `ue` or `unreal-engine_ue`, and do
    not rely on editing the installed copy under
-   `~/.gemini/config/plugins/antigravity-unreal-engine-skills/mcp_config.json`,
+   `~/.gemini/config/plugins/unreal-engine/mcp_config.json`,
    because reinstalling or updating the plugin overwrites the plugin directory.
 
 `ModelContextProtocol.GenerateClientConfig` in UE has no Antigravity target.

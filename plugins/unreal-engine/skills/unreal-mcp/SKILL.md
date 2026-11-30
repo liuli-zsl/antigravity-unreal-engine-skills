@@ -12,8 +12,8 @@ changes the client integration, not the Unreal tool implementations.
 
 - The plugin's [`mcp_config.json`](../../mcp_config.json) runs the bundled local
   Node.js stdio bridge (`scripts/unreal-mcp-server.mjs`) as `ue` (namespaced
-  by Antigravity as `antigravity-unreal-engine-skills_ue`, keeping tool handles
-  within Antigravity's 64-character `^[a-zA-Z0-9_-]{1,64}$` limit). It connects
+  by Antigravity as `unreal-engine_ue`, keeping tool handles within
+  Antigravity's 64-character `^[a-zA-Z0-9_-]{1,64}$` limit). It connects
   out-of-the-box to UE's official first-setup default `http://127.0.0.1:8000/mcp`
   with no mandatory setup prompt before enabling.
 - To view or change the active endpoint with pre-filled defaults (`127.0.0.1`,
@@ -29,10 +29,10 @@ changes the client integration, not the Unreal tool implementations.
   `ue_status` (or click **检测连接 / 刷新工具** in the settings panel) to probe
   the configured endpoint and refresh the forwarded Unreal tool list.
 - Discover the actual tool handles rather than guessing their names; Antigravity
-  namespaces plugin MCP tool names as `mcp_antigravity-unreal-engine-skills_ue_<tool>`
-  (or via `call_mcp_tool` on server `antigravity-unreal-engine-skills_ue`).
+  namespaces plugin MCP tool names as `mcp_unreal-engine_ue_<tool>` (or via
+  `call_mcp_tool` on server `unreal-engine_ue`).
 - When connecting to multiple concurrently running editors at once, do not
-  redefine another global server named `ue` or `antigravity-unreal-engine-skills_ue`
+  redefine another global server named `ue` or `unreal-engine_ue`
   and do not rely on editing the installed plugin's `mcp_config.json` (reinstalling or updating the plugin
   overwrites that file). Instead, add a differently named Streamable HTTP entry
   (for example `"unreal-mcp-8001": {"url": "http://127.0.0.1:8001/mcp"}`) in

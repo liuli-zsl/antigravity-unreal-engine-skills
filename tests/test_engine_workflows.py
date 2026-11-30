@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 
-PACKAGE = Path(__file__).resolve().parents[1] / "plugins" / "antigravity-unreal-engine-skills"
+PACKAGE = Path(__file__).resolve().parents[1] / "plugins" / "unreal-engine"
 SKILL = PACKAGE / "skills" / "unreal-engine-workflows"
 
 

@@ -4,31 +4,31 @@
 
 在本地 Google Antigravity 会话中通过 MCP 操作 Unreal Editor、按目标版本检索内置引擎工作流，或编写工具集与 Unreal Agent Skill。本插件基于 [Epic 官方 Claude Code 插件](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin) 改编，为非官方适配版。
 
-当前版本 **0.1.5**，同一插件支持 **UE 5.8 和 5.9**。三个源自上游的技能已同步 Epic **3.1.2** 更新。
+当前版本 **0.1.6**，同一插件支持 **UE 5.8 和 5.9**。三个源自上游的技能已同步 Epic **3.1.2** 更新。
 
 ## 安装
 
-需要 Antigravity（使用内置 `node` 运行时启动 MCP 桥接服务）与 Python 3（`python`，供离线工作流读取器使用）。在 Windows（PowerShell）的仓库根目录执行以下命令，将可安装插件目录复制到全局 Antigravity 插件目录：
+需要 Antigravity（使用内置 `node` 运行时启动 MCP 桥接服务）与 Python 3（`python`，供离线工作流读取器使用）。在 Windows（PowerShell）的仓库根目录执行以下命令，将可安装插件目录复制到全局 Antigravity 插件目录（`unreal-engine`）：
 
 ```powershell
-robocopy plugins\antigravity-unreal-engine-skills "$env:USERPROFILE\.gemini\config\plugins\antigravity-unreal-engine-skills" /MIR /XD __pycache__
+robocopy plugins\unreal-engine "$env:USERPROFILE\.gemini\config\plugins\unreal-engine" /MIR /XD __pycache__
 ```
 
 `robocopy` 退出码小于 `8` 表示成功。
 
-内置的 `ue` 桥接服务（`scripts/unreal-mcp-server.mjs`，运行时服务名 `antigravity-unreal-engine-skills_ue`）开箱默认连接 `http://127.0.0.1:8000/mcp`，无需先在弹窗中填写变量即可启用。
+内置的 `ue` 桥接服务（`scripts/unreal-mcp-server.mjs`，运行时服务名 `unreal-engine_ue`，工具全名前缀 `mcp_unreal-engine_ue_` 仅占 21 字符）开箱默认连接 `http://127.0.0.1:8000/mcp`，无需先在弹窗中填写变量即可启用。
 
 ## 编辑器配置与第一次连接验证
 
 1. 用 Unreal Editor 打开目标工程，启用 **Unreal MCP**（`ModelContextProtocol`）和 **All Toolsets**（或需要的单个工具集），如提示重启则重启编辑器。
-2. 确认 MCP 服务已监听（UE 5.8 默认关闭自动启动，UE 5.9 Preview 默认开启）。若需在当前会话手动启动 `8000` 端口，在编辑器控制台（`~`）执行 `ModelContextProtocol.StartServer 8000`。详见 [setup.md](plugins/antigravity-unreal-engine-skills/skills/unreal-mcp/references/setup.md)。
+2. 确认 MCP 服务已监听（UE 5.8 默认关闭自动启动，UE 5.9 Preview 默认开启）。若需在当前会话手动启动 `8000` 端口，在编辑器控制台（`~`）执行 `ModelContextProtocol.StartServer 8000`。详见 [setup.md](plugins/unreal-engine/skills/unreal-mcp/references/setup.md)。
 3. 在同一主机的 Antigravity 对话中发送：“使用 `unreal-mcp` 技能读取当前选中的关卡 Actor，不修改工程。”成功返回空列表即表示连接正常且当前无选中对象（若编辑器在 Antigravity 初始化之后才打开，可让智能体调用 `ue_status` 或在设置面板点 **检测连接 / 刷新工具**）。
 
-连接后按编辑器实际提供的工具发现目录：UE 5.8 使用 `describe_toolset`，UE 5.9 Preview 使用 `describe_toolsets` 和 `describe_tools`。多编辑器并行时请分配不同端口并核对当前工程实例。详见 [`unreal-mcp`](plugins/antigravity-unreal-engine-skills/skills/unreal-mcp/SKILL.md) 与 [operations.md](plugins/antigravity-unreal-engine-skills/skills/unreal-mcp/references/operations.md)。
+连接后按编辑器实际提供的工具发现目录：UE 5.8 使用 `describe_toolset`，UE 5.9 Preview 使用 `describe_toolsets` 和 `describe_tools`。多编辑器并行时请分配不同端口并核对当前工程实例。详见 [`unreal-mcp`](plugins/unreal-engine/skills/unreal-mcp/SKILL.md) 与 [operations.md](plugins/unreal-engine/skills/unreal-mcp/references/operations.md)。
 
 ## 界面配置地址与多编辑器连接
 
-插件根目录的 [`mcp_config.json`](plugins/antigravity-unreal-engine-skills/mcp_config.json) 通过内置 `node` 启动零依赖桥接服务，提供带**预填默认值**（`127.0.0.1`、`8000`、`/mcp`）的 **Unreal Editor 连接** MCP App 交互面板（`assets/settings.html`）：
+插件根目录的 [`mcp_config.json`](plugins/unreal-engine/mcp_config.json) 通过内置 `node` 启动零依赖桥接服务，提供带**预填默认值**（`127.0.0.1`、`8000`、`/mcp`）的 **Unreal Editor 连接** MCP App 交互面板（`assets/settings.html`）：
 
 1. 通过以下任一入口打开 **Unreal Editor 连接** 面板：
    - 左侧栏 **Plugins → Unreal Editor 连接**
@@ -51,13 +51,13 @@ robocopy plugins\antigravity-unreal-engine-skills "$env:USERPROFILE\.gemini\conf
 }
 ```
 
-2. **不要**在全局再定义一个同名的 `ue` 或 `antigravity-unreal-engine-skills_ue`（MCP 服务名在用户配置与所有插件间全局共享）。
-3. **不要**依赖直接修改安装副本 `~/.gemini/config/plugins/antigravity-unreal-engine-skills/mcp_config.json`，重装或更新插件会覆盖该目录。
+2. **不要**在全局再定义一个同名的 `ue` 或 `unreal-engine_ue`（MCP 服务名在用户配置与所有插件间全局共享）。
+3. **不要**依赖直接修改安装副本 `~/.gemini/config/plugins/unreal-engine/mcp_config.json`，重装或更新插件会覆盖该目录。
 4. 仅在用户明确要求时，才允许智能体修改全局 `~/.gemini/config/mcp_config.json`。
 
 ## 技能来源与 UE 版本
 
-同一份安装同时支持 UE 5.8 和 5.9。前三项技能改编自 Epic 的 MIT 开源插件，第四项 [`unreal-engine-workflows`](plugins/antigravity-unreal-engine-skills/skills/unreal-engine-workflows/SKILL.md) 提供引擎内置工作流的在线与离线检索。
+同一份安装同时支持 UE 5.8 和 5.9。前三项技能改编自 Epic 的 MIT 开源插件，第四项 [`unreal-engine-workflows`](plugins/unreal-engine/skills/unreal-engine-workflows/SKILL.md) 提供引擎内置工作流的在线与离线检索。
 
 | 来源与工作流 | UE 5.8 可用 | UE 5.9 可用 |
 | --- | --- | --- |
@@ -68,18 +68,18 @@ robocopy plugins\antigravity-unreal-engine-skills "$env:USERPROFILE\.gemini\conf
 | UE 自带 · Sequencer、音频、渲染与变形 | — | Sequencer 核心、绑定、相机、Control Rig、动画工具、玩法事件、Director 蓝图、导入导出、关键帧、动画混合器；MetaSound 基础、分页、性能、预设、配方、触发拓扑、工作流选择；电影渲染图与队列、Scene Capture 诊断、ML Deformer、Texture Graph。 |
 | UE 自带 · 引擎与平台 Markdown | — | 构建诊断、无界面运行、日志分析、体积裁剪及 6 个专题指南；另有 Wasm 部署、性能、纹理集。 |
 | UE 自带 · PCG Markdown | — | PCG 总览、调试、手动编辑、性能、低端设备、运行时生成配置与验证（含 Landscape 与 MeshTerrain 分支）。 |
-| UE 5.9 宿主集成 | — | Canvas 扩展编写（`unrealcanvas-extension-author`）与画布技能按当前 Canvas 能力使用；Unreal Assistant 共用编辑器注册表。[宿主说明](plugins/antigravity-unreal-engine-skills/skills/unreal-engine-workflows/references/canvas-assistant.md) |
+| UE 5.9 宿主集成 | — | Canvas 扩展编写（`unrealcanvas-extension-author`）与画布技能按当前 Canvas 能力使用；Unreal Assistant 共用编辑器注册表。[宿主说明](plugins/unreal-engine/skills/unreal-engine-workflows/references/canvas-assistant.md) |
 
-**完整清单** · [5.8 和 5.9 共用的 21 项](plugins/antigravity-unreal-engine-skills/skills/unreal-engine-workflows/references/shared.csv) · [5.9 新增的 57 项](plugins/antigravity-unreal-engine-skills/skills/unreal-engine-workflows/references/ue5.9.csv)。UE 5.9 合计 78 项去重条目。
+**完整清单** · [5.8 和 5.9 共用的 21 项](plugins/unreal-engine/skills/unreal-engine-workflows/references/shared.csv) · [5.9 新增的 57 项](plugins/unreal-engine/skills/unreal-engine-workflows/references/ue5.9.csv)。UE 5.9 合计 78 项去重条目。
 
 ### 离线工作流查找
 
-可直接使用 Python 3 运行 [`engine_workflows.py`](plugins/antigravity-unreal-engine-skills/skills/unreal-engine-workflows/scripts/engine_workflows.py)：
+可直接使用 Python 3 运行 [`engine_workflows.py`](plugins/unreal-engine/skills/unreal-engine-workflows/scripts/engine_workflows.py)：
 
 ```sh
-python plugins/antigravity-unreal-engine-skills/skills/unreal-engine-workflows/scripts/engine_workflows.py --version 5.8
-python plugins/antigravity-unreal-engine-skills/skills/unreal-engine-workflows/scripts/engine_workflows.py --version 5.9 --show SequencerCameraSkill
-python plugins/antigravity-unreal-engine-skills/skills/unreal-engine-workflows/scripts/engine_workflows.py --engine "<target engine root>" --show BlueprintBasicsSkill --source
+python plugins/unreal-engine/skills/unreal-engine-workflows/scripts/engine_workflows.py --version 5.8
+python plugins/unreal-engine/skills/unreal-engine-workflows/scripts/engine_workflows.py --version 5.9 --show SequencerCameraSkill
+python plugins/unreal-engine/skills/unreal-engine-workflows/scripts/engine_workflows.py --engine "<target engine root>" --show BlueprintBasicsSkill --source
 ```
 
 ## 安全与编译授权
@@ -92,9 +92,10 @@ MCP 连接允许智能体对运行中的编辑器执行广泛操作，包括通�
 
 | 范围 | 结果 |
 | --- | --- |
-| 静态检查与单元测试（`0.1.5`） | 通过 `node --check scripts/unreal-mcp-server.mjs`、`python -m unittest discover -s tests -v`（6 项测试，新增 `^[a-zA-Z0-9_-]{1,64}$` 工具名长度回归检查）、`check_links.py` 与残留词检查。 |
-| 插件安装与宿主加载（`0.1.5`） | 已同步到 `~/.gemini/config/plugins/antigravity-unreal-engine-skills/`（共 19 个文件，SHA-256 与源码一致）。`GetMcpServerStates` 实测 `antigravity-unreal-engine-skills_ue` 处于 `MCP_SERVER_STATUS_READY`（版本 `0.1.5`），`toolErrors` 为空、无 `disabledTools`，已生成 `open_settings.json` / `ue_status.json` 缓存，且 `toolUiMeta.open_settings.entrypoints` 同时包含 `AUX_PANE` 与 `GLOBAL`（**Unreal Editor 连接**）。 |
-| 界面交互与 UE 编辑器只读调用 | 未实测：MCP App 界面渲染点击与连接真实 UE 编辑器的只读调用尚待在桌面端交互验收。 |
+| 静态检查与单元测试（`0.1.6`） | 通过 `node --check plugins/unreal-engine/scripts/unreal-mcp-server.mjs`、`python -m unittest discover -s tests -v`（6 项测试，覆盖全部本地工具与 UE 5.9 长工具名的 64 字符 `^[a-zA-Z0-9_-]{1,64}$` 校验）与 `check_links.py`。 |
+| 插件安装与宿主加载（`0.1.6`） | 已复制到 `~/.gemini/config/plugins/unreal-engine/`（19 个文件 SHA-256 与源码一致）。`GetAllPlugins` 返回 `name: unreal-engine`、`version: 0.1.6`、4 个技能与服务 `unreal-engine_ue`；`GetMcpServerStates` 实测 `MCP_SERVER_STATUS_READY`，共 **75 个工具**（5 个本地 + 70 个 UE 5.9 工具）、**0 个 `disabledTools`**、**0 条非空 `toolErrors`**，`~/.gemini/antigravity/mcp/unreal-engine_ue/` 生成 72 个缓存 JSON。 |
+| 运行中 UE 5.9 编辑器只读实测 | 已在自定义端口 `9999` 实测通过（`0.1.5` 测得，`endpoint.json` 已迁至 `plugin_data/unreal-engine/`）：`ue_status` 发现 70 个工具；`list_toolsets` 返回 150 个工具集；`describe_toolsets` / `describe_tools` 读取 Schema；`GetCurrentLevel` 返回 `/Game/ThirdPerson/Lvl_ThirdPerson`；`GetSelectedActors` 返回 `[]`；`ListSkills` 返回 87 个技能键；`GetSkills` 成功读取 Python（`BlueprintBasicsSkill`，3,159 字符）、蓝图 UAsset（`Skill_PCGGraphGeneration_C`，10,114 字符）与 Markdown（`/Skills/Engine/unreal-log-triage`，5,499 字符）正文。 |
+| 运行中 UE 5.8 编辑器只读实测 | 尚未在 Antigravity 中连机实测（离线工作流检索与单元测试已通过）。 |
 
 各版本的完整验证记录见 [Tools/Docs/CHANGELOG.md](Tools/Docs/CHANGELOG.md)。
 
@@ -102,7 +103,7 @@ MCP 连接允许智能体对运行中的编辑器执行广泛操作，包括通�
 
 | 路径 | 用途 |
 | --- | --- |
-| [`plugins/antigravity-unreal-engine-skills/`](plugins/antigravity-unreal-engine-skills/) | 可安装插件根目录（含 `plugin.json`、`mcp_config.json`、`scripts/unreal-mcp-server.mjs`、`assets/settings.html`、`skills/`、`UPSTREAM.md`、`LICENSE`、`assets/logo.svg`）。 |
+| [`plugins/unreal-engine/`](plugins/unreal-engine/) | 可安装插件根目录（含 `plugin.json`、`mcp_config.json`、`scripts/unreal-mcp-server.mjs`、`assets/settings.html`、`skills/`、`UPSTREAM.md`、`LICENSE`、`assets/logo.svg`）。 |
 | [`tests/`](tests/) | 离线工作流读取器与 MCP 桥接设置服务单元测试（`test_engine_workflows.py`、`test_mcp_server.py`）。 |
 | [`AGENTS.md`](AGENTS.md) | 维护约定、Antigravity 格式约束与验证层级说明。 |
 | [`Tools/Docs/CHANGELOG.md`](Tools/Docs/CHANGELOG.md) | 逐版变更记录与验证范围。 |
@@ -123,4 +124,4 @@ python -m unittest discover -s tests -v
 
 ## 许可证
 
-本仓库由 `liuli-zsl` 在本地维护（尚未配置远程或发布）。仓库与可安装插件均采用 MIT 许可证并保留 Epic Games 原版权声明（[仓库许可证](LICENSE)、[插件许可证](plugins/antigravity-unreal-engine-skills/LICENSE)、[来源说明](plugins/antigravity-unreal-engine-skills/UPSTREAM.md)）。本项目为非官方适配版，与 Epic Games 无关联或背书关系。
+本仓库由 `liuli-zsl` 在本地维护（尚未配置远程或发布）。仓库与可安装插件均采用 MIT 许可证并保留 Epic Games 原版权声明（[仓库许可证](LICENSE)、[插件许可证](plugins/unreal-engine/LICENSE)、[来源说明](plugins/unreal-engine/UPSTREAM.md)）。本项目为非官方适配版，与 Epic Games 无关联或背书关系。

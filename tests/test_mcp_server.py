@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 
 
-PACKAGE = Path(__file__).resolve().parents[1] / "plugins" / "antigravity-unreal-engine-skills"
+PACKAGE = Path(__file__).resolve().parents[1] / "plugins" / "unreal-engine"
 SERVER = PACKAGE / "scripts" / "unreal-mcp-server.mjs"
 
 
@@ -217,6 +217,10 @@ class McpServerTest(unittest.TestCase):
             "describe_toolsets",
             "describe_tools",
             "call_tool",
+            "BuildAndRenderRepositionSequence",
+            "Remove3DAnnotationsFromSelection",
+            "SetShowAnnotationsInViewport",
+            "SetVisibleAnnotationGroups",
         ]
         for prefix_owner in (plugin_name, PACKAGE.name):
             for tool_name in [*local_tools, *ue_core_tools]:

@@ -17,7 +17,7 @@ import path from "node:path";
 import readline from "node:readline";
 import { fileURLToPath } from "node:url";
 
-const VERSION = "0.1.5";
+const VERSION = "0.1.6";
 const PROTOCOL_VERSION = "2025-03-26";
 const DEFAULTS = Object.freeze({ ip: "127.0.0.1", port: 8000, path: "/mcp" });
 const DEFAULT_URL = "http://127.0.0.1:8000/mcp";
@@ -46,7 +46,7 @@ function getDataDir() {
       ".gemini",
       "antigravity",
       "plugin_data",
-      "antigravity-unreal-engine-skills"
+      "unreal-engine"
     )
   );
 }

@@ -2,6 +2,15 @@
 
 按版本记录本仓库及可安装插件的实际修改与验证范围，最新版本置顶。
 
+## 0.1.6 — 2026-11-30
+
+- 将可安装插件源码目录重命名为 `plugins/unreal-engine/`（由 `plugins/antigravity-unreal-engine-skills/` 迁移），同步将全局安装目标目录统一为 `~/.gemini/config/plugins/unreal-engine/`（与 `plugin.json` 的 `"name": "unreal-engine"` 对齐），运行时 MCP 服务名缩短为 `unreal-engine_ue`（21 字符前缀 `mcp_unreal-engine_ue_`），同步更新 `unreal-mcp-server.mjs` 默认数据目录（`${PLUGIN_DATA}` 回退 `plugin_data/unreal-engine`）、`settings.html`、`tests/` 及全仓双语文档。
+- 解决 `0.1.5` 连接 UE 5.9 时 4 个 26–32 字符顶层工具（`BuildAndRenderRepositionSequence`、`Remove3DAnnotationsFromSelection`、`SetShowAnnotationsInViewport`、`SetVisibleAnnotationGroups`）超过 64 字符上限的问题；并在 `test_mcp_server.py` 将这 4 个工具加入 64 字符回归测试。
+- 实测与验收：
+  - 静态检查：`node --check`、`python -m unittest discover -s tests -v`（6 项测试全部通过）、`check_links.py` 全部通过。
+  - 安装与宿主状态：已迁移 `endpoint.json`（端口 `9999`）并复制 19 个文件至 `~/.gemini/config/plugins/unreal-engine/`（SHA-256 一致）。`GetAllPlugins` 确认加载 `unreal-engine`（`0.1.6`）；`GetMcpServerStates` 实测 `unreal-engine_ue` 处于 `MCP_SERVER_STATUS_READY`，包含 **75 个工具**（5 个本地 + 70 个 UE 5.9 工具）、**0 个 `disabledTools`**、**0 条非空 `toolErrors`**，`~/.gemini/antigravity/mcp/unreal-engine_ue/` 缓存 72 个 JSON。
+  - UE 5.9 只读实测（`0.1.5` 在自定义端口 `9999` 执行，与 `0.1.6` 仅目录/前缀差异）：`ue_status` 发现 70 个工具；`list_toolsets` 返回 150 个工具集；`describe_toolsets` 与 `describe_tools` 返回完整 Schema；`GetCurrentLevel` 返回 `/Game/ThirdPerson/Lvl_ThirdPerson`；`GetSelectedActors` 返回 `[]`；`ListSkills` 返回 87 个注册键；`GetSkills` 读取 Python（`BlueprintBasicsSkill`，3,159 字符）、蓝图 UAsset（`Skill_PCGGraphGeneration_C`，10,114 字符）与 Markdown（`/Skills/Engine/unreal-log-triage`，5,499 字符）正文。UE 5.8 编辑器只读调用仍待实测。
+
 ## 0.1.5 — 2026-11-30
 
 - 修复 `0.1.4` 中插件 MCP 工具全名超过 Antigravity 64 字符上限（`^[a-zA-Z0-9_-]{1,64}$`）导致所有工具与 MCP App 界面入口被自动禁用的问题：

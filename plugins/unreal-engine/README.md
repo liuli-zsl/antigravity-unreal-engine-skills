@@ -2,12 +2,12 @@
 
 English | [简体中文](README.zh-CN.md)
 
-Current version: **0.1.5**. Unofficial Antigravity adaptation of Epic Games' Unreal Engine Skills (3.1.2) and version-matched built-in workflows for **UE 5.8 and 5.9**.
+Current version: **0.1.6**. Unofficial Antigravity adaptation of Epic Games' Unreal Engine Skills (3.1.2) and version-matched built-in workflows for **UE 5.8 and 5.9**.
 
 ## Quick start
 
-1. Ensure this directory is installed at `~/.gemini/config/plugins/antigravity-unreal-engine-skills/`.
-2. The bundled `ue` bridge (`antigravity-unreal-engine-skills_ue`) defaults out-of-the-box to `http://127.0.0.1:8000/mcp`. To inspect or change the IP, port, or URL path (pre-filled with `127.0.0.1`, `8000`, `/mcp`), open **Plugins → Unreal Editor 连接** in the left sidebar, **`+` → Unreal Editor 连接** in the side pane, or click the first starter prompt on this page (which invokes `open_settings`).
+1. Ensure this directory is installed at `~/.gemini/config/plugins/unreal-engine/`.
+2. The bundled `ue` bridge (`unreal-engine_ue`) defaults out-of-the-box to `http://127.0.0.1:8000/mcp`. To inspect or change the IP, port, or URL path (pre-filled with `127.0.0.1`, `8000`, `/mcp`), open **Plugins → Unreal Editor 连接** in the left sidebar, **`+` → Unreal Editor 连接** in the side pane, or click the first starter prompt on this page (which invokes `open_settings`).
 3. Open your project in Unreal Editor, enable **Unreal MCP** (`ModelContextProtocol`) and **All Toolsets** (or the toolsets you need), and confirm the MCP server is listening.
 4. In Antigravity, ask: **"Read the currently selected level actors using Unreal MCP without modifying the project."** An empty list is a valid response when nothing is selected.
 

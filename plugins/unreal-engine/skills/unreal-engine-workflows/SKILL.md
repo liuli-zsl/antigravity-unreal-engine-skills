@@ -12,7 +12,7 @@ description: "Find and read built-in Unreal Engine 5.8 or 5.9 workflows from Ant
 
 ## Offline lookup
 
-Run [the reader](scripts/engine_workflows.py) from this skill directory inside the installed plugin (for example `~/.gemini/config/plugins/antigravity-unreal-engine-skills/skills/unreal-engine-workflows/`), or pass its full path. `--engine` accepts the installation root or its `Engine` subdirectory. A version-only lookup works without an editor or engine installation.
+Run [the reader](scripts/engine_workflows.py) from this skill directory inside the installed plugin (for example `~/.gemini/config/plugins/unreal-engine/skills/unreal-engine-workflows/`), or pass its full path. `--engine` accepts the installation root or its `Engine` subdirectory. A version-only lookup works without an editor or engine installation.
 
 ```sh
 python <this skill directory>/scripts/engine_workflows.py --version 5.8
