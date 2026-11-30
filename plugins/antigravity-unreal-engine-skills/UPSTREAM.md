@@ -11,8 +11,8 @@ The upstream MIT license is preserved verbatim in `LICENSE`. The original C++ an
 ## Changes for Antigravity
 
 - Replaced the Codex plugin manifest and `.agents/plugins/marketplace.json` with an Antigravity `plugin.json` using only supported top-level fields (`$schema`, `name`, `displayName`, `description`, `version`, `author`, `logo`, `suggestedPrompts`).
-- Replaced Codex's `mcp.json` and `openai/settings` local stdio settings service (`settings_server.py`, `configure_endpoint.py`) and per-skill `agents/openai.yaml` metadata with Antigravity's native `mcp_config.json` (`{"mcpServers": {"unreal-mcp": {"url": "http://127.0.0.1:8000/mcp"}}}`).
-- Updated skill, setup, and operations guidance to use Antigravity's MCP discovery, global `~/.gemini/config/mcp_config.json` (or **Additional Options (...) > MCP Servers**) for custom endpoints or multiple editors, and offline workflow lookup from the installed skill directory.
+- Replaced Codex's `mcp.json` and `openai/settings` local stdio settings service (`settings_server.py`, `configure_endpoint.py`) and per-skill `agents/openai.yaml` metadata with Antigravity's native `mcp_config.json`. From `0.1.3`, `mcpServers.unreal-mcp` declares three native `variables` (`UE_MCP_HOST`, `UE_MCP_PORT`, `UE_MCP_PATH`) interpolated into `http://${UE_MCP_HOST}:${UE_MCP_PORT}${UE_MCP_PATH}` for in-UI configuration via **MCP → Configure**.
+- Updated skill, setup, and operations guidance to use Antigravity's MCP discovery, plugin-page **MCP → Configure** dialog for single-editor endpoint settings, global `~/.gemini/config/mcp_config.json` (or **Additional Options (...) > MCP Servers**) for multiple concurrent editors or HTTPS endpoints, and offline workflow lookup from the installed skill directory.
 - Kept task-scoped guidance only (no SessionStart hook, no always-on `rules/AGENTS.md`, and no bundled build/test/cook runner).
 
 ## Built-in workflows in 0.1.1

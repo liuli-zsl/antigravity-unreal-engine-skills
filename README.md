@@ -4,7 +4,7 @@ English | [简体中文](README.zh-CN.md)
 
 Use a local Antigravity session to operate Unreal Editor through MCP, read version-matched built-in workflows for your project, or author toolsets and Unreal Agent Skills. This unofficial plugin adapts [Epic's Claude Code skills](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin) and brings versioned UE workflow lookup into Antigravity.
 
-Version **0.1.2** supports **UE 5.8 and 5.9** in one plugin. Its three upstream-derived skills incorporate Epic's **3.1.2** update.
+Version **0.1.3** supports **UE 5.8 and 5.9** in one plugin. Its three upstream-derived skills incorporate Epic's **3.1.2** update.
 
 ## Install
 
@@ -16,6 +16,14 @@ robocopy plugins\antigravity-unreal-engine-skills "$env:USERPROFILE\.gemini\conf
 
 `robocopy` exit codes below `8` indicate success.
 
+After copying, open **Customizations → Unreal Engine Skills for Antigravity → MCP** in Antigravity and click **Configure** next to `unreal-mcp` (or fill in the prompt when first enabling the plugin) with:
+
+- **IP / 主机名 (Host)**: `127.0.0.1`
+- **端口号 (Port)**: `8000`
+- **URL 路径 (URL Path)**: `/mcp`
+
+Because Antigravity's `variables` schema does not pre-populate defaults, these three fields must be entered once on first use. Saving reconnects the MCP server automatically and persists across plugin updates.
+
 ## Editor setup and first verification
 
 1. Open the target project in Unreal Editor, enable **Unreal MCP** (`ModelContextProtocol`) and **All Toolsets** (or the individual toolsets you need), and restart the editor if prompted.
@@ -24,9 +32,11 @@ robocopy plugins\antigravity-unreal-engine-skills "$env:USERPROFILE\.gemini\conf
 
 When connected, use the tool catalog advertised by the running editor: UE 5.8 exposes `describe_toolset`, while UE 5.9 Preview exposes `describe_toolsets` and `describe_tools`. With multiple editors open, assign distinct ports and verify the active project instance. See [`unreal-mcp`](plugins/antigravity-unreal-engine-skills/skills/unreal-mcp/SKILL.md) and [operations.md](plugins/antigravity-unreal-engine-skills/skills/unreal-mcp/references/operations.md).
 
-## Custom endpoint and multiple editors
+## Configure endpoint and multiple editors
 
-The plugin's [`mcp_config.json`](plugins/antigravity-unreal-engine-skills/mcp_config.json) declares `unreal-mcp` at UE's official first-setup default (`http://127.0.0.1:8000/mcp`). Antigravity plugins do not provide a custom settings form, so for a custom port/path or multiple concurrently running editors:
+The plugin's [`mcp_config.json`](plugins/antigravity-unreal-engine-skills/mcp_config.json) defines `unreal-mcp` as `http://${UE_MCP_HOST}:${UE_MCP_PORT}${UE_MCP_PATH}` with three native `variables`. For a single active editor, click **Configure** on the plugin's **MCP** tab (or `/plugin` → `Configure MCP servers...` in the CLI) to change host, port, or path at any time without disabling the plugin.
+
+Only when connecting to multiple concurrently running editors at once or using an HTTPS endpoint:
 
 1. Open **Additional Options (...) > MCP Servers** in Antigravity, or add a differently named Streamable HTTP entry in global `~/.gemini/config/mcp_config.json`:
 
@@ -82,7 +92,7 @@ Compilation, Live Coding, and scripts that trigger compilation require explicit 
 | Scope | Result |
 | --- | --- |
 | Static checks & unit tests | Passed: `python -m unittest discover -s tests -v` (2 tests), workflow CLI lookup, JSON parsing, SKILL frontmatter, relative Markdown link/anchor check, and residual platform term check. |
-| Plugin installation & host loading (`0.1.2`) | Installed to `~/.gemini/config/plugins/antigravity-unreal-engine-skills/` (`17` files, SHA-256 identical to source). `GetAllPlugins` reported the plugin enabled with all 4 skills (`create-toolset`, `unreal-engine-workflows`, `unreal-mcp`, `unreal-skill`) and MCP server `antigravity-unreal-engine-skills_unreal-mcp` (`originalServerName`: `unreal-mcp`, `http://127.0.0.1:8000/mcp`). |
+| Plugin installation & host loading (`0.1.3`) | Installed to `~/.gemini/config/plugins/antigravity-unreal-engine-skills/` (`17` files, SHA-256 identical to source). `GetAllPlugins` reported version `0.1.3` with all 4 skills (`create-toolset`, `unreal-engine-workflows`, `unreal-mcp`, `unreal-skill`), MCP server `antigravity-unreal-engine-skills_unreal-mcp` (`http://${UE_MCP_HOST}:${UE_MCP_PORT}${UE_MCP_PATH}`), all 3 `variables` (`UE_MCP_HOST`, `UE_MCP_PORT`, `UE_MCP_PATH`), and `disabled: true` until initial variable setup is completed in the UI. |
 | Live UE editor read-only call | Unverified: no `unreal-mcp` tools were exposed in the active verification session, and no UE editor call was executed. |
 
 See [Tools/Docs/CHANGELOG.md](Tools/Docs/CHANGELOG.md) for per-version verification details.

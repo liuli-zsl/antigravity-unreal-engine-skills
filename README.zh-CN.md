@@ -4,7 +4,7 @@
 
 在本地 Google Antigravity 会话中通过 MCP 操作 Unreal Editor、按目标版本检索内置引擎工作流，或编写工具集与 Unreal Agent Skill。本插件基于 [Epic 官方 Claude Code 插件](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin) 改编，为非官方适配版。
 
-当前版本 **0.1.2**，同一插件支持 **UE 5.8 和 5.9**。三个源自上游的技能已同步 Epic **3.1.2** 更新。
+当前版本 **0.1.3**，同一插件支持 **UE 5.8 和 5.9**。三个源自上游的技能已同步 Epic **3.1.2** 更新。
 
 ## 安装
 
@@ -16,6 +16,14 @@ robocopy plugins\antigravity-unreal-engine-skills "$env:USERPROFILE\.gemini\conf
 
 `robocopy` 退出码小于 `8` 表示成功。
 
+复制完成后，在 Antigravity 打开 **Customizations → Unreal Engine Skills for Antigravity → MCP**，点击 `unreal-mcp` 右侧的 **Configure**（或在首次启用插件时的弹窗中）依次填写三项：
+
+- **IP / 主机名 (Host)**：默认填 `127.0.0.1`
+- **端口号 (Port)**：默认填 `8000`
+- **URL 路径 (URL Path)**：默认填 `/mcp`
+
+由于 Antigravity 的 `variables` 机制不支持在清单中预设默认值，首次使用需填写一次；保存后会自动重连 MCP，且插件后续更新不会覆盖您的设置。
+
 ## 编辑器配置与第一次连接验证
 
 1. 用 Unreal Editor 打开目标工程，启用 **Unreal MCP**（`ModelContextProtocol`）和 **All Toolsets**（或需要的单个工具集），如提示重启则重启编辑器。
@@ -24,9 +32,11 @@ robocopy plugins\antigravity-unreal-engine-skills "$env:USERPROFILE\.gemini\conf
 
 连接后按编辑器实际提供的工具发现目录：UE 5.8 使用 `describe_toolset`，UE 5.9 Preview 使用 `describe_toolsets` 和 `describe_tools`。多编辑器并行时请分配不同端口并核对当前工程实例。详见 [`unreal-mcp`](plugins/antigravity-unreal-engine-skills/skills/unreal-mcp/SKILL.md) 与 [operations.md](plugins/antigravity-unreal-engine-skills/skills/unreal-mcp/references/operations.md)。
 
-## 自定义端口与多编辑器连接
+## 界面配置地址与多编辑器连接
 
-插件根目录的 [`mcp_config.json`](plugins/antigravity-unreal-engine-skills/mcp_config.json) 声明了默认端点 `unreal-mcp`（`http://127.0.0.1:8000/mcp`）。Antigravity 插件不提供端口配置表单，如需自定义端口/路径或同时连接多个编辑器：
+插件根目录的 [`mcp_config.json`](plugins/antigravity-unreal-engine-skills/mcp_config.json) 将 `unreal-mcp` 声明为 `http://${UE_MCP_HOST}:${UE_MCP_PORT}${UE_MCP_PATH}` 并附带三项原生 `variables`。日常切换单个编辑器的地址或端口时，直接在插件详情页 **MCP → Configure**（CLI 下为 `/plugin` → `Configure MCP servers...`）修改并保存即可，无需停用插件。
+
+仅在需要**同时连接多个并行编辑器**或使用 **HTTPS** 端点时，才按以下步骤新增全局条目：
 
 1. 在 Antigravity UI 打开 **Additional Options (...) > MCP Servers**，或编辑全局 `~/.gemini/config/mcp_config.json`，新增一个**不同名**的 Streamable HTTP 条目，例如：
 
@@ -82,7 +92,7 @@ MCP 连接允许智能体对运行中的编辑器执行广泛操作，包括通�
 | 范围 | 结果 |
 | --- | --- |
 | 静态检查与单元测试 | 通过 `python -m unittest discover -s tests -v`（2 项测试）、工作流读取命令、JSON 解析、SKILL frontmatter、相对链接与残留词检查。 |
-| 插件安装与宿主加载（`0.1.2`） | 已复制到 `~/.gemini/config/plugins/antigravity-unreal-engine-skills/`（共 17 个文件，SHA-256 与源码一致）。`GetAllPlugins` 确认插件已启用，加载 4 个技能（`create-toolset`、`unreal-engine-workflows`、`unreal-mcp`、`unreal-skill`）及 MCP 服务 `antigravity-unreal-engine-skills_unreal-mcp`（`originalServerName`: `unreal-mcp`，`http://127.0.0.1:8000/mcp`）。 |
+| 插件安装与宿主加载（`0.1.3`） | 已复制到 `~/.gemini/config/plugins/antigravity-unreal-engine-skills/`（共 17 个文件，SHA-256 与源码一致）。`GetAllPlugins` 返回版本 `0.1.3`，加载 4 个技能（`create-toolset`、`unreal-engine-workflows`、`unreal-mcp`、`unreal-skill`）及 MCP 服务 `antigravity-unreal-engine-skills_unreal-mcp`（`http://${UE_MCP_HOST}:${UE_MCP_PORT}${UE_MCP_PATH}`），完整识别 3 项 `variables`（`UE_MCP_HOST`、`UE_MCP_PORT`、`UE_MCP_PATH`）；在界面首次填写变量前插件处于待配置的 `disabled: true` 状态。 |
 | 运行中 UE 编辑器只读调用 | 未实测：当前验证会话未暴露 `unreal-mcp` 工具，未执行 UE 编辑器调用。 |
 
 各版本的完整验证记录见 [Tools/Docs/CHANGELOG.md](Tools/Docs/CHANGELOG.md)。

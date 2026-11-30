@@ -10,7 +10,7 @@
 2. `plugins/antigravity-unreal-engine-skills/` 是可安装插件根目录（安装时复制到 `~/.gemini/config/plugins/antigravity-unreal-engine-skills/`），这样安装副本不会带入 `Tools/Docs/`。
 3. 插件根目录包含：
    - `plugin.json`（插件身份、版本、展示与引导提示，也是本仓库的版本来源）
-   - `mcp_config.json`（Unreal MCP 默认连接声明）
+   - `mcp_config.json`（Unreal MCP 端点配置，使用 `variables` 提供界面配置）
    - `skills/`（四个技能目录，0.1.1 起提供）
    - `UPSTREAM.md`（来源链与适配差异记录，0.1.1 起提供）
    - `LICENSE`（MIT 许可证，保留 Epic Games 署名）
@@ -20,7 +20,7 @@
 ## Antigravity 格式约束
 
 - `plugin.json` 仅允许使用 Antigravity 支持的顶层字段：`$schema`、`name`、`displayName`、`description`、`version`、`author`、`homepage`、`repository`、`logo`、`suggestedPrompts`（最多 3 条）、`disabled`。禁止加入 `license`、`keywords` 等未定义字段（会被静默丢弃）。
-- MCP 连接写在插件根目录的 `mcp_config.json` 中，Streamable HTTP 服务使用 `{"url": "..."}`（不支持旧版 SSE）。
+- MCP 连接写在插件根目录的 `mcp_config.json` 中，Streamable HTTP 服务使用 `"url"`（不支持旧版 SSE）；并通过 `mcpServers.unreal-mcp.variables`（`UE_MCP_HOST`、`UE_MCP_PORT`、`UE_MCP_PATH`）提供插件详情页 **MCP → Configure** 原生界面配置。多编辑器同时连接或使用 HTTPS 时，再在全局 `~/.gemini/config/mcp_config.json` 添加不同名条目。
 - 技能置于 `skills/<name>/SKILL.md`，frontmatter 包含 `name` 与 `description`。
 - 禁止加回 Codex 专有内容：各技能下的 `agents/openai.yaml`、`openai/settings` 设置服务（`settings_server.py`、`configure_endpoint.py`）、`mcp.json`、`.agents/plugins/marketplace.json`。
 - 仓库不配置 `.agents/plugins.json`（避免工作区插件与全局安装副本重名冲突而被静默丢弃），不自动生成 hooks 或常驻 `rules/AGENTS.md`。
@@ -29,8 +29,8 @@
 
 撰写或修改 README 前，重读 `$zsl-common-skills` 的“写作和审阅 README”。
 
-- 首页面向希望用本机 Antigravity 操作 Unreal Editor 的开发者。在插件可安装后，首页优先说明复制安装命令、在目标 UE 编辑器启用 `Unreal MCP` 与工具集并确认监听、以及在 Antigravity 对话中通过“读取当前选中的 Actor”验证第一次连接（返回空列表也是有效结果）。
-- 从 `plugins/antigravity-unreal-engine-skills/plugin.json` 核对身份与版本，从 `mcp_config.json` 核对默认连接，从 `skills/*/SKILL.md` 核对技能入口，从 `Tools/Docs/CHANGELOG.md` 核对历史细节。仅将对读者有参考价值的验证结论保留在首页。
+- 首页面向希望用本机 Antigravity 操作 Unreal Editor 的开发者。在插件可安装后，首页优先说明复制安装命令、在插件页 **MCP → Configure**（或启用弹窗）填写 `UE_MCP_HOST` / `UE_MCP_PORT` / `UE_MCP_PATH`、在目标 UE 编辑器启用 `Unreal MCP` 与工具集并确认监听、以及在 Antigravity 对话中通过“读取当前选中的 Actor”验证第一次连接（返回空列表也是有效结果）。
+- 从 `plugins/antigravity-unreal-engine-skills/plugin.json` 核对身份与版本，从 `mcp_config.json` 核对连接模板与 `variables`（`UE_MCP_HOST`、`UE_MCP_PORT`、`UE_MCP_PATH`），从 `skills/*/SKILL.md` 核对技能入口，从 `Tools/Docs/CHANGELOG.md` 核对历史细节。仅将对读者有参考价值的验证结论保留在首页。
 - 更新首页后，逐一核对改动涉及的相对链接与命令参数，确保中英文首页（`README.md` 与 `README.zh-CN.md`）的版本号、安装步骤、端口配置规则与验证范围一致。
 - 本项目维护者为 `liuli-zsl`（非官方适配，未与 Epic Games 关联）；公开 GitHub 仓库发布并配置远程后再补充 Issues 反馈入口。
 

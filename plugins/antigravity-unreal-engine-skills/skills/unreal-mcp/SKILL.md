@@ -11,18 +11,24 @@ changes the client integration, not the Unreal tool implementations.
 ## Connection in Antigravity
 
 - The plugin's [`mcp_config.json`](../../mcp_config.json) declares `unreal-mcp`
-  at UE's official first-setup default (`http://127.0.0.1:8000/mcp`). This
-  default is not a detected endpoint, and it is active only while this plugin
-  is enabled.
+  using `http://${UE_MCP_HOST}:${UE_MCP_PORT}${UE_MCP_PATH}` with three
+  native configuration variables (`UE_MCP_HOST`, `UE_MCP_PORT`, `UE_MCP_PATH`).
+  In the Antigravity UI, open **Customizations → Unreal Engine Skills for
+  Antigravity → MCP** and click **Configure** next to `unreal-mcp` (you are
+  also prompted on first enable; in the CLI, use `/plugin` →
+  `Configure MCP servers...`). Standard defaults to enter are `127.0.0.1`,
+  `8000`, and `/mcp`. Saving reconnects the MCP server automatically and
+  persists across plugin updates.
 - Discover the actual tool handles rather than guessing their names; Antigravity
-  may namespace or prefix plugin MCP tool names.
-- For a custom port/path or multiple concurrently running editors, do not
-  redefine another global server named `unreal-mcp` and do not rely on editing
-  the installed plugin's `mcp_config.json` (reinstalling or updating the plugin
-  overwrites that file). Instead, add a differently named Streamable HTTP entry
-  (for example `"unreal-mcp-8001": {"url": "http://127.0.0.1:8001/mcp"}`) in
-  global `~/.gemini/config/mcp_config.json` or via **Additional Options (...) >
-  MCP Servers**.
+  may namespace or prefix plugin MCP tool names (for example,
+  `antigravity-unreal-engine-skills_unreal-mcp`).
+- When connecting to multiple concurrently running editors or an HTTPS endpoint,
+  do not redefine another global server named `unreal-mcp` and do not rely on
+  editing the installed plugin's `mcp_config.json` (reinstalling or updating
+  the plugin overwrites that file). Instead, add a differently named Streamable
+  HTTP entry (for example `"unreal-mcp-8001": {"url": "http://127.0.0.1:8001/mcp"}`)
+  in global `~/.gemini/config/mcp_config.json` or via **Additional Options (...)
+  > MCP Servers**.
 - An agent must edit global `~/.gemini/config/mcp_config.json` only when the
   user explicitly asks for that configuration change.
 - When the Unreal Editor is closed or its MCP server is stopped, `unreal-mcp`

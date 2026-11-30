@@ -63,25 +63,56 @@ when diagnosing a discrepancy.
 ## 4. Connect Antigravity
 
 The plugin's [`mcp_config.json`](../../../mcp_config.json) declares a Streamable
-HTTP connection named `unreal-mcp` using UE's official first-setup default
-`http://127.0.0.1:8000/mcp`:
+HTTP connection named `unreal-mcp` with three native Antigravity `variables`
+(`UE_MCP_HOST`, `UE_MCP_PORT`, `UE_MCP_PATH`) interpolated into
+`http://${UE_MCP_HOST}:${UE_MCP_PORT}${UE_MCP_PATH}`:
 
 ```json
 {
   "mcpServers": {
     "unreal-mcp": {
-      "url": "http://127.0.0.1:8000/mcp"
+      "url": "http://${UE_MCP_HOST}:${UE_MCP_PORT}${UE_MCP_PATH}",
+      "variables": [
+        {
+          "name": "UE_MCP_HOST",
+          "title": "IP / 主机名 (Host)",
+          "description": "Unreal Editor 所在地址，默认填 127.0.0.1（IPv6 请加方括号如 [::1]，不要带 http:// 或端口） / Editor host or IP, default: 127.0.0.1"
+        },
+        {
+          "name": "UE_MCP_PORT",
+          "title": "端口号 (Port)",
+          "description": "Unreal MCP 监听端口（1-65535），默认填 8000 / Listening port 1-65535, default: 8000"
+        },
+        {
+          "name": "UE_MCP_PATH",
+          "title": "URL 路径 (URL Path)",
+          "description": "以 / 开头的 MCP 路径，默认填 /mcp / Endpoint path starting with /, default: /mcp"
+        }
+      ]
     }
   }
 }
 ```
 
-This bundled entry is active only while the plugin is enabled, and its default
-address is an example rather than an automatic discovery result. Antigravity
-uses Streamable HTTP via `"url"` and does not support legacy HTTP+SSE endpoints.
-The local UE server has no token authentication by default; keep it on loopback.
+This bundled entry is active only while the plugin is enabled. Antigravity uses
+Streamable HTTP via `"url"` (or `"serverUrl"`) and does not support legacy
+HTTP+SSE endpoints. The local UE server has no token authentication by default;
+keep it on loopback.
 
-For a custom port or URL path (or when connecting to additional editors):
+To configure or switch the endpoint for a single active editor:
+
+1. In the Antigravity UI, open **Customizations → Unreal Engine Skills for
+   Antigravity → MCP** and click **Configure** next to `unreal-mcp` (Antigravity
+   also prompts for these values on first enable because `variables` do not
+   pre-populate defaults). In the Antigravity CLI, run `/plugin` and select
+   `Configure MCP servers...`.
+2. Fill in **IP / 主机名 (Host)** (`127.0.0.1`, or `[::1]` with brackets for
+   IPv6), **端口号 (Port)** (`8000`), and **URL 路径 (URL Path)** (`/mcp`).
+3. Saving restarts and reconnects the plugin's MCP server automatically, and
+   your values persist across plugin reinstalls and upgrades.
+
+For multiple concurrently running editors (or when connecting to an HTTPS
+endpoint):
 
 1. Open **Additional Options (...) > MCP Servers** in the Antigravity UI, or
    edit global `~/.gemini/config/mcp_config.json` manually (an agent must edit
@@ -104,9 +135,9 @@ For a custom port or URL path (or when connecting to additional editors):
    because reinstalling or updating the plugin overwrites the plugin directory.
 
 `ModelContextProtocol.GenerateClientConfig` in UE has no Antigravity target.
-Configure Antigravity via this plugin's `mcp_config.json` or your global
-`~/.gemini/config/mcp_config.json`, and do not silently disable or duplicate a
-working connection.
+Configure Antigravity via the plugin's **MCP → Configure** dialog or your
+global `~/.gemini/config/mcp_config.json`, and do not silently disable or
+duplicate a working connection.
 
 ## Several editors on the same machine
 
@@ -115,12 +146,13 @@ or the launch argument `-ModelContextProtocolPort=<port>`. A second editor
 cannot bind the same address and port. A client using the first port will keep
 reaching the first editor.
 
-For simultaneous connections from Antigravity, assign each editor a distinct
-port and register a distinct named Streamable HTTP entry per port in global
-`~/.gemini/config/mcp_config.json` (for example `unreal-mcp-8001`,
-`unreal-mcp-8002`). Switching Git branches does not select an editor.
-[Verify the instance](operations.md#identify-the-editor) through the intended
-connection.
+When switching between editors one at a time, you can update `UE_MCP_PORT` in
+the plugin's **MCP → Configure** dialog. For simultaneous connections from
+Antigravity, assign each editor a distinct port and register a distinct named
+Streamable HTTP entry per port in global `~/.gemini/config/mcp_config.json`
+(for example `unreal-mcp-8001`, `unreal-mcp-8002`). Switching Git branches does
+not select an editor. [Verify the instance](operations.md#identify-the-editor)
+through the intended connection.
 
 ## 5. Verify the actual state
 

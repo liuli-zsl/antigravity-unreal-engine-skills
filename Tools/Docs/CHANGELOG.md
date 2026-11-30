@@ -2,6 +2,13 @@
 
 按版本记录本仓库及可安装插件的实际修改与验证范围，最新版本置顶。
 
+## 0.1.3 — 2026-11-30
+
+- 将 `plugins/antigravity-unreal-engine-skills/mcp_config.json` 中的 `unreal-mcp` 端点改用 Antigravity 原生 `variables` 机制（`http://${UE_MCP_HOST}:${UE_MCP_PORT}${UE_MCP_PATH}`），声明 **IP / 主机名**（`UE_MCP_HOST`）、**端口号**（`UE_MCP_PORT`）、**URL 路径**（`UE_MCP_PATH`）三项，支持在插件详情页 **MCP → Configure**（及 CLI `/plugin`）界面中直接填写和修改地址，保存后自动重连且插件升级不丢失。
+- 同步更新 `skills/unreal-mcp/SKILL.md`、`skills/unreal-mcp/references/setup.md`、`UPSTREAM.md`、随包双语 README、根目录 `AGENTS.md` 及双语首页（版本升至 `0.1.3`），明确首次启用需填写三项变量，多编辑器并行或 HTTPS 端点继续使用全局 `~/.gemini/config/mcp_config.json` 不同名条目。
+- 静态与单元检查：`plugin.json` 与 `mcp_config.json` 解析通过、`python -m unittest discover -s tests -v`（2 项测试）通过、`check_links.py`（相对链接、锚点、JSON、SKILL frontmatter）与残留平台词筛查通过。
+- 全局安装与宿主加载：已通过 `robocopy` 同步至 `~/.gemini/config/plugins/antigravity-unreal-engine-skills/`，17 个文件 SHA-256 与源码一致。`GetAllPlugins` 返回版本 `0.1.3`，完整识别 4 个技能及 `antigravity-unreal-engine-skills_unreal-mcp` 下的 3 项 `variables`（因尚未在界面填写初始变量，当前状态为待配置的 `disabled: true`）。尚未进行界面弹窗点击与 UE 编辑器实测。
+
 ## 0.1.2 — 2026-11-30
 
 - 使用 `robocopy` 将插件安装至 `~/.gemini/config/plugins/antigravity-unreal-engine-skills/`，并核对全部 17 个文件的 SHA-256 哈希与源码一致。
