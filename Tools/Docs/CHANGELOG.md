@@ -2,6 +2,16 @@
 
 按版本记录本仓库及可安装插件的实际修改与验证范围，最新版本置顶。
 
+## 0.1.4 — 2026-11-30
+
+- 将 `unreal-mcp` 从 `0.1.3` 的无默认值 `variables` 弹窗切换为 **Antigravity 原生 MCP App 图形设置面板 + 零依赖 Node.js stdio 桥接服务**：
+  - 新增单文件交互视图 `plugins/antigravity-unreal-engine-skills/assets/settings.html`（内联打包 MIT 许可的 `@modelcontextprotocol/ext-apps` 2.0.4），**预填默认值 `127.0.0.1`、`8000`、`/mcp`**，支持适配亮/暗主题、展示当前生效 URL 与实时连接状态，并提供 **保存地址**、**恢复默认值** 与 **检测连接 / 刷新工具** 按钮。
+  - 新增 `plugins/antigravity-unreal-engine-skills/scripts/unreal-mcp-server.mjs`，由 `mcp_config.json` 通过 Antigravity 内置 `node` 启动；开箱默认连接 `http://127.0.0.1:8000/mcp`（插件无需先填弹窗即可启用），将自定义地址持久化至 `${PLUGIN_DATA}/endpoint.json`（写入前备份 `endpoint.json.bak`），校验 IPv4/IPv6/主机名、1–65535 整数端口与 `/` 开头路径，保留已有 `https` 协议，并在修改后刷新上游 UE 工具目录与发送 `notifications/tools/list_changed`。
+  - 暴露 `open_unreal_settings`（注册 `aux_pane` 与 `global` 两个 UI 入口 **Unreal Editor 连接**）、`unreal_mcp_status`（供编辑器后启动时刷新工具目录）以及三个 `app`-only 工具（`unreal_mcp_save_settings`、`unreal_mcp_reset_settings`、`unreal_mcp_check_connection`），其余工具请求通过 Streamable HTTP（支持 JSON 与 SSE）转发至目标 Unreal Editor。
+- 更新 `plugin.json`（升至 `0.1.4`，首条推荐提示改为打开连接设置面板）、`skills/unreal-mcp/SKILL.md`、`setup.md`、`operations.md`、`UPSTREAM.md`、随包双语 README、根目录 `AGENTS.md` 与双语首页。
+- 新增 `tests/test_mcp_server.py` 端到端回归测试，覆盖默认值、UI 资源读取、跨进程持久化、备份、IPv6/HTTPS、非法输入拒绝、一键恢复默认值及本地模拟 UE Streamable HTTP（JSON 与 SSE）转发。
+- 静态、安装与宿主校验：`node --check scripts/unreal-mcp-server.mjs`、`python -m unittest discover -s tests -v`（5 项测试全部通过）、`check_links.py` 与残留平台词检查通过；`robocopy` 同步至 `~/.gemini/config/plugins/antigravity-unreal-engine-skills/`（19 个文件 SHA-256 与源码一致），`RefreshMcpServers` 成功，`GetAllPlugins` 返回版本 `0.1.4` 已启用并加载 4 个技能与 stdio 桥接服务。桌面端界面点击及连接真实 UE 编辑器尚待交互实测。
+
 ## 0.1.3 — 2026-11-30
 
 - 将 `plugins/antigravity-unreal-engine-skills/mcp_config.json` 中的 `unreal-mcp` 端点改用 Antigravity 原生 `variables` 机制（`http://${UE_MCP_HOST}:${UE_MCP_PORT}${UE_MCP_PATH}`），声明 **IP / 主机名**（`UE_MCP_HOST`）、**端口号**（`UE_MCP_PORT`）、**URL 路径**（`UE_MCP_PATH`）三项，支持在插件详情页 **MCP → Configure**（及 CLI `/plugin`）界面中直接填写和修改地址，保存后自动重连且插件升级不丢失。

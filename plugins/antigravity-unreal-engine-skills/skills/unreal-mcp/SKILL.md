@@ -10,29 +10,37 @@ changes the client integration, not the Unreal tool implementations.
 
 ## Connection in Antigravity
 
-- The plugin's [`mcp_config.json`](../../mcp_config.json) declares `unreal-mcp`
-  using `http://${UE_MCP_HOST}:${UE_MCP_PORT}${UE_MCP_PATH}` with three
-  native configuration variables (`UE_MCP_HOST`, `UE_MCP_PORT`, `UE_MCP_PATH`).
-  In the Antigravity UI, open **Customizations → Unreal Engine Skills for
-  Antigravity → MCP** and click **Configure** next to `unreal-mcp` (you are
-  also prompted on first enable; in the CLI, use `/plugin` →
-  `Configure MCP servers...`). Standard defaults to enter are `127.0.0.1`,
-  `8000`, and `/mcp`. Saving reconnects the MCP server automatically and
-  persists across plugin updates.
+- The plugin's [`mcp_config.json`](../../mcp_config.json) runs the bundled local
+  Node.js stdio bridge (`scripts/unreal-mcp-server.mjs`) as `unreal-mcp`
+  (namespaced by Antigravity as `antigravity-unreal-engine-skills_unreal-mcp`).
+  It connects out-of-the-box to UE's official first-setup default
+  `http://127.0.0.1:8000/mcp` with no mandatory setup prompt before enabling.
+- To view or change the active endpoint with pre-filled defaults (`127.0.0.1`,
+  `8000`, `/mcp`), input validation, and a one-click restore-defaults action,
+  open the **Unreal Editor 连接** MCP App panel from:
+  1. Left sidebar **Plugins → Unreal Editor 连接**
+  2. Conversation side pane **`+` → Unreal Editor 连接**
+  3. Asking the agent to run `open_unreal_settings` (or clicking the starter
+     prompt on the plugin page)
+  Saved custom addresses persist in `${PLUGIN_DATA}/endpoint.json` (with
+  `endpoint.json.bak` backup) and survive plugin reinstalls and upgrades.
+- If the Unreal Editor is started after Antigravity initializes, call
+  `unreal_mcp_status` (or click **检测连接 / 刷新工具** in the settings panel) to
+  probe the configured endpoint and refresh the forwarded Unreal tool list.
 - Discover the actual tool handles rather than guessing their names; Antigravity
   may namespace or prefix plugin MCP tool names (for example,
-  `antigravity-unreal-engine-skills_unreal-mcp`).
-- When connecting to multiple concurrently running editors or an HTTPS endpoint,
-  do not redefine another global server named `unreal-mcp` and do not rely on
-  editing the installed plugin's `mcp_config.json` (reinstalling or updating
-  the plugin overwrites that file). Instead, add a differently named Streamable
-  HTTP entry (for example `"unreal-mcp-8001": {"url": "http://127.0.0.1:8001/mcp"}`)
-  in global `~/.gemini/config/mcp_config.json` or via **Additional Options (...)
-  > MCP Servers**.
+  `mcp_antigravity-unreal-engine-skills_unreal-mcp_<tool>` or via `call_mcp_tool`).
+- When connecting to multiple concurrently running editors at once, do not
+  redefine another global server named `unreal-mcp` and do not rely on editing
+  the installed plugin's `mcp_config.json` (reinstalling or updating the plugin
+  overwrites that file). Instead, add a differently named Streamable HTTP entry
+  (for example `"unreal-mcp-8001": {"url": "http://127.0.0.1:8001/mcp"}`) in
+  global `~/.gemini/config/mcp_config.json` or via **Additional Options (...) >
+  MCP Servers**.
 - An agent must edit global `~/.gemini/config/mcp_config.json` only when the
   user explicitly asks for that configuration change.
-- When the Unreal Editor is closed or its MCP server is stopped, `unreal-mcp`
-  reporting connection errors is expected.
+- When the Unreal Editor is closed or its MCP server is stopped, forwarded Unreal
+  tool calls returning an offline error is expected.
 
 ## Antigravity operating contract
 

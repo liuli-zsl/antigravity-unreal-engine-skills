@@ -1,23 +1,9 @@
 {
   "mcpServers": {
     "unreal-mcp": {
-      "url": "http://${UE_MCP_HOST}:${UE_MCP_PORT}${UE_MCP_PATH}",
-      "variables": [
-        {
-          "name": "UE_MCP_HOST",
-          "title": "IP / 主机名 (Host)",
-          "description": "Unreal Editor 所在地址，默认填 127.0.0.1（IPv6 请加方括号如 [::1]，不要带 http:// 或端口） / Editor host or IP, default: 127.0.0.1"
-        },
-        {
-          "name": "UE_MCP_PORT",
-          "title": "端口号 (Port)",
-          "description": "Unreal MCP 监听端口（1-65535），默认填 8000 / Listening port 1-65535, default: 8000"
-        },
-        {
-          "name": "UE_MCP_PATH",
-          "title": "URL 路径 (URL Path)",
-          "description": "以 / 开头的 MCP 路径，默认填 /mcp / Endpoint path starting with /, default: /mcp"
-        }
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/scripts/unreal-mcp-server.mjs"
       ]
     }
   }
