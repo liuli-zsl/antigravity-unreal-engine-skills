@@ -2,6 +2,18 @@
 
 按版本记录本仓库及可安装插件的实际修改与验证范围，最新版本置顶。
 
+## 0.1.8 — 2026-11-30
+
+- 仓库已公开推送到 GitHub（`https://github.com/liuli-zsl/antigravity-unreal-engine-skills`，`main` 与 `0.1.7` 提交 `8834c92` 对齐，GitHub 识别许可证为 MIT），据此补齐对外链接并去掉“尚未发布”的过时描述：
+  - `plugins/unreal-engine/plugin.json` 新增 `homepage` 与 `repository`（Antigravity `plugin.json` schema 支持的字符串字段），让插件详情页可直达仓库。
+  - 双语首页 `README.md` / `README.zh-CN.md`：安装步骤增加 `git clone` 与 `cd`，新增“Support / 支持与反馈”小节（GitHub Issues 入口），许可证小节改为“由 `liuli-zsl` 维护”，相关项目改为兄弟仓库 `codex-unreal-engine-skills`、`dsh-unreal-engine-skills` 的 GitHub 链接。
+  - `AGENTS.md`：写明公开仓库地址与反馈入口，并将提交约定更新为远程 `origin` 已配置、仍仅在用户明确要求时 `git push`（含标签）。
+  - 同步将 `plugin.json`、`scripts/unreal-mcp-server.mjs`、重新打包的 `assets/settings.html`、随包双语 README 与 `UPSTREAM.md` 升至 `0.1.8`。
+- 实测与验收（`0.1.8`）：
+  - 静态检查：`node --check`、`python -m unittest discover -s tests`（6 项通过）、`check_links.py` 全部通过。
+  - 安装与宿主状态：`robocopy` 同步 `20` 个文件至 `~/.gemini/config/plugins/unreal-engine/`（SHA-256 全部一致）。`RefreshMcpServers` 后 `GetAllPlugins` 返回 `unreal-engine`（`version: 0.1.8`、`homepage` 与 `repository` 已生效、`isGlobal: true`、4 个技能）；`GetMcpServerStates` 实测 `unreal-engine_ue`（`serverInfo.version: 0.1.8`）处于 `MCP_SERVER_STATUS_READY`，在当前连接的 UE 5.8 会话下暴露 8 个工具、无 `disabledTools`、0 条非空 `toolErrors`。
+- 发布说明：本版为面向 GitHub 的首个正式发布版本，包含 `0.1.0`–`0.1.7` 的累计改动；本地 `v0.1.7` 标签保留未移动，常规发布使用 `v0.1.8`。
+
 ## 0.1.7 — 2026-11-30
 
 - 补齐运行中 **UE 5.8** 编辑器只读实测结果，并验证从 UE 5.9 切换到 UE 5.8 时在同一插件目录（`unreal-engine`）与同一自定义端口（`9999`）下无需重启 Antigravity 即可自动切换会话与工具目录：

@@ -3,7 +3,7 @@
 Origin chain:
 1. [EpicGames/unreal-engine-skills-for-claude-code-plugin](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin) — upstream 3.1.2 (`0e27bde2b55c5d3f6948532f4296aaa3654d8f4b`) and reviewed 3.1.1 (`a6aa73ada02a9fb1f5415bec491f9942c519b297`).
 2. `codex-unreal-engine-skills` 0.1.8 — Codex adaptation of Epic's skills plus the versioned `unreal-engine-workflows` lookup for UE 5.8 and 5.9.
-3. `antigravity-unreal-engine-skills` 0.1.1–0.1.7 (2026-11-30) — this Antigravity adaptation (plugin directory & manifest `name`: `unreal-engine`).
+3. `antigravity-unreal-engine-skills` 0.1.1–0.1.8 (2026-11-30) — this Antigravity adaptation (plugin directory & manifest `name`: `unreal-engine`).
 
 This is an unofficial local adaptation, not an official Epic Games or Google Antigravity distribution.
 The upstream MIT license is preserved verbatim in `LICENSE`. The original C++ and Python fenced examples in `create-toolset` and `unreal-skill` are retained. The plugin icon `assets/logo.svg` is adapted from `dsh-unreal-engine-skills` (MIT). The interactive settings view `assets/settings.html` bundles `@modelcontextprotocol/ext-apps` (2.0.4) and its runtime dependencies (`@modelcontextprotocol/client`, `@modelcontextprotocol/core`, `eventsource`, `eventsource-parser`, `jose`, `pkce-challenge`, `zod`), whose full Apache-2.0 and MIT notices are in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
@@ -15,7 +15,7 @@ The upstream MIT license is preserved verbatim in `LICENSE`. The original C++ an
 - Updated skill, setup, and operations guidance to use Antigravity's MCP discovery, the **Unreal Editor 连接** MCP App panel for single-editor endpoint settings, global `~/.gemini/config/mcp_config.json` (or **Additional Options (...) > MCP Servers**) for multiple concurrent editors, and offline workflow lookup from the installed skill directory.
 - Kept task-scoped guidance only (no SessionStart hook, no always-on `rules/AGENTS.md`, and no bundled build/test/cook runner).
 
-## Built-in workflows in 0.1.7
+## Built-in workflows in 0.1.8
 
 The three client entries `unreal-mcp`, `create-toolset`, and `unreal-skill` adapt Epic's MIT-licensed repository above. The [versioned workflow lookup](skills/unreal-engine-workflows/SKILL.md), its Python reader, and its catalog summaries come from `codex-unreal-engine-skills` 0.1.8.
 

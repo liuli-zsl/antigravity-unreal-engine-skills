@@ -2,13 +2,15 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "unreal-engine",
   "displayName": "Unreal Engine Skills for Antigravity",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "Operate a local Unreal Editor through Epic's Unreal MCP and read version-matched built-in UE 5.8 and 5.9 workflows from Antigravity. Unofficial adaptation of Epic Games' Claude Code skills.",
   "author": {
     "name": "liuli-zsl",
     "url": "https://github.com/liuli-zsl"
   },
   "logo": "assets/logo.svg",
+  "homepage": "https://github.com/liuli-zsl/antigravity-unreal-engine-skills",
+  "repository": "https://github.com/liuli-zsl/antigravity-unreal-engine-skills",
   "suggestedPrompts": [
     "打开 Unreal Editor 连接设置面板，查看或修改当前 MCP 地址。",
     "通过 Unreal MCP 读取当前选中的 Actor，不修改工程。",

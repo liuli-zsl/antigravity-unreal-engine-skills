@@ -37,7 +37,7 @@
 - 首页面向希望用本机 Antigravity 操作 Unreal Editor 的开发者。在插件可安装后，首页优先说明复制安装命令、开箱默认 `http://127.0.0.1:8000/mcp` 与三种 **Unreal Editor 连接** 图形面板入口（左侧栏 **Plugins → Unreal Editor 连接**、侧栏 **`+` → Unreal Editor 连接**、插件推荐提示 / `open_settings`）、在目标 UE 编辑器启用 `Unreal MCP` 与工具集并确认监听、以及在 Antigravity 对话中通过“读取当前选中的 Actor”验证第一次连接（返回空列表也是有效结果）。
 - 从 `plugins/unreal-engine/plugin.json` 核对身份与版本，从 `mcp_config.json` 与 `scripts/unreal-mcp-server.mjs` 核对连接方式、默认值、校验和持久化路径，从 `skills/*/SKILL.md` 核对技能入口，从 `Tools/Docs/CHANGELOG.md` 核对历史细节。仅将对读者有参考价值的验证结论保留在首页。
 - 更新首页后，逐一核对改动涉及的相对链接与命令参数，确保中英文首页（`README.md` 与 `README.zh-CN.md`）的版本号、安装步骤、端口配置规则与验证范围一致。
-- 本项目维护者为 `liuli-zsl`（非官方适配，未与 Epic Games 关联）；公开 GitHub 仓库发布并配置远程后再补充 Issues 反馈入口。
+- 本项目维护者为 `liuli-zsl`（非官方适配，未与 Epic Games 关联）；公开仓库为 `https://github.com/liuli-zsl/antigravity-unreal-engine-skills`，反馈入口为其 GitHub Issues，已写入双语首页的支持说明及 `plugin.json` 的 `homepage` / `repository`。
 
 ## 版本、文档与提交
 
@@ -45,7 +45,7 @@
 
 1. 每次提交都在仓库根目录下的 `Tools/Docs/CHANGELOG.md` 顶部记录版本、日期和实际变化，并同步 `README.md` 与 `README.zh-CN.md` 的当前版本及受影响说明。提交前取得的验证结果并入本次条目。
 2. 提交标题先中文、后英文，用 ` / ` 分隔，描述同一项具体改动；使用正文时，每项说明也先中文、后英文。
-3. 本仓库仅作本地提交；只有用户明确要求时才执行远程配置或 `git push`。
+3. 远程 `origin` 已指向上述公开仓库；仍仅作本地提交与本地标签，只有用户明确要求时才执行 `git push`（含标签）。
 
 ## 本地任务计划
 

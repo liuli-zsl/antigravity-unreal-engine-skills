@@ -2,7 +2,7 @@
 
 [English](README.md) | 简体中文
 
-当前版本 **0.1.7**。基于 Epic Games 的 Unreal Engine Skills（3.1.2）与 UE 5.8 / 5.9 内置工作流目录改编的 Antigravity 非官方插件。
+当前版本 **0.1.8**。基于 Epic Games 的 Unreal Engine Skills（3.1.2）与 UE 5.8 / 5.9 内置工作流目录改编的 Antigravity 非官方插件。
 
 ## 最短使用路径
 

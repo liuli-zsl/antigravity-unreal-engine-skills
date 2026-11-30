@@ -4,13 +4,15 @@
 
 在本地 Google Antigravity 会话中通过 MCP 操作 Unreal Editor、按目标版本检索内置引擎工作流，或编写工具集与 Unreal Agent Skill。本插件基于 [Epic 官方 Claude Code 插件](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin) 改编，为非官方适配版。
 
-当前版本 **0.1.7**，同一插件支持 **UE 5.8 和 5.9**。三个源自上游的技能已同步 Epic **3.1.2** 更新。
+当前版本 **0.1.8**，同一插件支持 **UE 5.8 和 5.9**。三个源自上游的技能已同步 Epic **3.1.2** 更新。
 
 ## 安装
 
-需要 Antigravity（使用内置 `node` 运行时启动 MCP 桥接服务）与 Python 3（`python`，供离线工作流读取器使用）。在 Windows（PowerShell）的仓库根目录执行以下命令，将可安装插件目录复制到全局 Antigravity 插件目录（`unreal-engine`）：
+需要 Antigravity（使用内置 `node` 运行时启动 MCP 桥接服务）与 Python 3（`python`，供离线工作流读取器使用）。在 Windows（PowerShell）中先克隆仓库，再在仓库根目录执行以下命令，将可安装插件目录复制到全局 Antigravity 插件目录（`unreal-engine`）：
 
 ```powershell
+git clone https://github.com/liuli-zsl/antigravity-unreal-engine-skills.git
+cd antigravity-unreal-engine-skills
 robocopy plugins\unreal-engine "$env:USERPROFILE\.gemini\config\plugins\unreal-engine" /MIR /XD __pycache__
 ```
 
@@ -92,8 +94,8 @@ MCP 连接允许智能体对运行中的编辑器执行广泛操作，包括通�
 
 | 范围 | 结果 |
 | --- | --- |
-| 静态检查与单元测试（`0.1.7`） | 通过 `node --check plugins/unreal-engine/scripts/unreal-mcp-server.mjs`、`python -m unittest discover -s tests -v`（6 项测试，覆盖全部本地工具与 UE 5.9 长工具名的 64 字符 `^[a-zA-Z0-9_-]{1,64}$` 校验）与 `check_links.py`。 |
-| 插件安装与宿主加载（`0.1.7`） | 已复制到 `~/.gemini/config/plugins/unreal-engine/`（20 个文件 SHA-256 与源码一致）。`GetAllPlugins` 返回 `name: unreal-engine`、`version: 0.1.7`、4 个技能与服务 `unreal-engine_ue`；`GetMcpServerStates` 已在 UE 5.9（75 个工具：5 个本地 + 70 个 UE 5.9，`0.1.6`）与 UE 5.8（8 个工具：5 个本地 + 3 个 UE 5.8，`0.1.6` 与 `0.1.7`）实测确认 `MCP_SERVER_STATUS_READY`、**0 个 `disabledTools`**、**0 条非空 `toolErrors`**。 |
+| 静态检查与单元测试（`0.1.8`） | 通过 `node --check plugins/unreal-engine/scripts/unreal-mcp-server.mjs`、`python -m unittest discover -s tests -v`（6 项测试，覆盖全部本地工具与 UE 5.9 长工具名的 64 字符 `^[a-zA-Z0-9_-]{1,64}$` 校验）与 `check_links.py`。 |
+| 插件安装与宿主加载（`0.1.8`） | 已复制到 `~/.gemini/config/plugins/unreal-engine/`（20 个文件 SHA-256 与源码一致）。`GetAllPlugins` 返回 `name: unreal-engine`、`version: 0.1.8`、`homepage` / `repository` 已指向本仓库、4 个技能与服务 `unreal-engine_ue`；`GetMcpServerStates` 已在 UE 5.9（75 个工具：5 个本地 + 70 个 UE 5.9，`0.1.6`）与 UE 5.8（8 个工具：5 个本地 + 3 个 UE 5.8，`0.1.6`–`0.1.8`）实测确认 `MCP_SERVER_STATUS_READY`、**0 个 `disabledTools`**、**0 条非空 `toolErrors`**。 |
 | 运行中 UE 5.9 编辑器只读实测 | 已在自定义端口 `9999` 实测通过（`0.1.5`–`0.1.6`，`endpoint.json` 已迁至 `plugin_data/unreal-engine/`）：`ue_status` 发现 70 个工具；`list_toolsets` 返回 150 个工具集；`describe_toolsets` / `describe_tools` 读取 Schema；`GetCurrentLevel` 返回 `/Game/ThirdPerson/Lvl_ThirdPerson`；`GetSelectedActors` 返回 `[]`；`ListSkills` 返回 87 个技能键；`GetSkills` 成功读取 Python（`BlueprintBasicsSkill`，3,159 字符）、蓝图 UAsset（`Skill_PCGGraphGeneration_C`，10,114 字符）与 Markdown（`/Skills/Engine/unreal-log-triage`，5,499 字符）正文。 |
 | 运行中 UE 5.8 编辑器只读实测 | 已在自定义端口 `9999` 实测通过（`0.1.6`，由 UE 5.9 切至 UE 5.8 自动切换会话与工具列表，无需重启 Antigravity）：`GetMcpServerStates` 为 `MCP_SERVER_STATUS_READY`，共 8 个工具（5 个本地 + 3 个 UE 5.8 上游：`list_toolsets`、`describe_toolset`、`call_tool`）、0 个 `disabledTools`、0 条非空 `toolErrors`；`ue_status` 返回已连接（3 个工具）；`list_toolsets` 返回 53 个工具集；`describe_toolset` 串行读取 `EditorToolset.EditorAppToolset`、`editor_toolset.toolsets.scene.SceneTools` 与 `ToolsetRegistry.AgentSkillToolset` 完整 Schema；`call_tool` 返回 `/Temp/Untitled_1`（`SceneTools.get_current_level`）、`[]`（`EditorAppToolset.GetSelectedActors`）、20 个技能键（`AgentSkillToolset.ListSkills`，与离线 21 项目录对齐，仅缺未启用的 `ChaosClothAssetConversionSkill`），且 `AgentSkillToolset.GetSkills` 完整读回 UE 5.8 三类格式正文：Python（`BlueprintBasicsSkill`，1,822 字符）、蓝图 UAsset（`Skill_PCGGraphGeneration_C`，10,107 字符）与 C++ `/Script/`（`DataflowGraphEditingSkill`，151,821 字符）。 |
 
@@ -119,9 +121,13 @@ python -m unittest discover -s tests -v
 ## 相关项目
 
 - [EpicGames/unreal-engine-skills-for-claude-code-plugin](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin) — 上游 MIT 开源 Claude Code 插件。
-- `codex-unreal-engine-skills`（0.1.8）— 兄弟 Codex 适配仓库，本插件的四个技能与工作流读取器移植自该版本。
-- `dsh-unreal-engine-skills`（1.2.0）— 兄弟 DeepSeek Harness 插件，参考其安全提示与 `logo.svg`。
+- [codex-unreal-engine-skills](https://github.com/liuli-zsl/codex-unreal-engine-skills)（0.1.8）— 兄弟 Codex 适配仓库，本插件的四个技能与工作流读取器移植自该版本。
+- [dsh-unreal-engine-skills](https://github.com/liuli-zsl/dsh-unreal-engine-skills)（1.2.0）— 兄弟 DeepSeek Harness 插件，参考其安全提示与 `logo.svg`。
+
+## 支持与反馈
+
+本 Antigravity 适配版由 `liuli-zsl` 维护。安装或连接遇到问题，可在 [GitHub Issues](https://github.com/liuli-zsl/antigravity-unreal-engine-skills/issues) 反馈。
 
 ## 许可证
 
-本仓库由 `liuli-zsl` 在本地维护（尚未配置远程或发布）。仓库与可安装插件均采用 MIT 许可证并保留 Epic Games 原版权声明（[仓库许可证](LICENSE)、[插件许可证](plugins/unreal-engine/LICENSE)、[来源说明](plugins/unreal-engine/UPSTREAM.md)）；`assets/settings.html` 内联打包的 Apache-2.0 / MIT 第三方前端依赖库声明见 [第三方许可声明](plugins/unreal-engine/THIRD_PARTY_NOTICES.md)。本项目为非官方适配版，与 Epic Games 无关联或背书关系。
+本仓库由 `liuli-zsl` 维护。仓库与可安装插件均采用 MIT 许可证并保留 Epic Games 原版权声明（[仓库许可证](LICENSE)、[插件许可证](plugins/unreal-engine/LICENSE)、[来源说明](plugins/unreal-engine/UPSTREAM.md)）；`assets/settings.html` 内联打包的 Apache-2.0 / MIT 第三方前端依赖库声明见 [第三方许可声明](plugins/unreal-engine/THIRD_PARTY_NOTICES.md)。本项目为非官方适配版，与 Epic Games 无关联或背书关系。

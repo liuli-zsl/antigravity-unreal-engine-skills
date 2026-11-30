@@ -4,13 +4,15 @@ English | [简体中文](README.zh-CN.md)
 
 Use a local Antigravity session to operate Unreal Editor through MCP, read version-matched built-in workflows for your project, or author toolsets and Unreal Agent Skills. This unofficial plugin adapts [Epic's Claude Code skills](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin) and brings versioned UE workflow lookup into Antigravity.
 
-Version **0.1.7** supports **UE 5.8 and 5.9** in one plugin. Its three upstream-derived skills incorporate Epic's **3.1.2** update.
+Version **0.1.8** supports **UE 5.8 and 5.9** in one plugin. Its three upstream-derived skills incorporate Epic's **3.1.2** update.
 
 ## Install
 
-Requires Antigravity (uses Antigravity's built-in `node` runtime for the MCP bridge) and Python 3 (`python`) for the offline workflow reader. From the repository root on Windows (PowerShell), copy the installable plugin directory into your global Antigravity plugins folder (`unreal-engine`):
+Requires Antigravity (uses Antigravity's built-in `node` runtime for the MCP bridge) and Python 3 (`python`) for the offline workflow reader. On Windows (PowerShell), clone the repository and copy the installable plugin directory from its root into your global Antigravity plugins folder (`unreal-engine`):
 
 ```powershell
+git clone https://github.com/liuli-zsl/antigravity-unreal-engine-skills.git
+cd antigravity-unreal-engine-skills
 robocopy plugins\unreal-engine "$env:USERPROFILE\.gemini\config\plugins\unreal-engine" /MIR /XD __pycache__
 ```
 
@@ -92,8 +94,8 @@ Compilation, Live Coding, and scripts that trigger compilation require explicit 
 
 | Scope | Result |
 | --- | --- |
-| Static checks & unit tests (`0.1.7`) | Passed: `node --check plugins/unreal-engine/scripts/unreal-mcp-server.mjs`, `python -m unittest discover -s tests -v` (`6` tests, including the 64-character `^[a-zA-Z0-9_-]{1,64}$` limit check across all local tools and long UE 5.9 tool names), and `check_links.py`. |
-| Plugin installation & host loading (`0.1.7`) | Installed to `~/.gemini/config/plugins/unreal-engine/` (`20` files, SHA-256 identical to source). `GetAllPlugins` reports `name: unreal-engine`, `version: 0.1.7`, `isGlobal: true`, all 4 skills, and MCP server `unreal-engine_ue`. `GetMcpServerStates` confirmed `MCP_SERVER_STATUS_READY`, `0` `disabledTools`, and `0` non-empty `toolErrors` on both UE 5.9 (`75` tools: `5` local + `70` UE 5.9, `0.1.6`) and UE 5.8 (`8` tools: `5` local + `3` UE 5.8, verified in `0.1.6` and `0.1.7`). |
+| Static checks & unit tests (`0.1.8`) | Passed: `node --check plugins/unreal-engine/scripts/unreal-mcp-server.mjs`, `python -m unittest discover -s tests -v` (`6` tests, including the 64-character `^[a-zA-Z0-9_-]{1,64}$` limit check across all local tools and long UE 5.9 tool names), and `check_links.py`. |
+| Plugin installation & host loading (`0.1.8`) | Installed to `~/.gemini/config/plugins/unreal-engine/` (`20` files, SHA-256 identical to source). `GetAllPlugins` reports `name: unreal-engine`, `version: 0.1.8`, `homepage` / `repository` set to this repository, `isGlobal: true`, all 4 skills, and MCP server `unreal-engine_ue`. `GetMcpServerStates` confirmed `MCP_SERVER_STATUS_READY`, `0` `disabledTools`, and `0` non-empty `toolErrors` on both UE 5.9 (`75` tools: `5` local + `70` UE 5.9, `0.1.6`) and UE 5.8 (`8` tools: `5` local + `3` UE 5.8, verified in `0.1.6`–`0.1.8`). |
 | Live UE 5.9 read-only session | Verified against live UE 5.9 on custom port `9999` (`0.1.5`–`0.1.6`, persisted in `endpoint.json` under `plugin_data/unreal-engine/`): `ue_status` discovered `70` UE tools; `list_toolsets` returned `150` toolsets; `describe_toolsets` & `describe_tools` fetched schemas; `GetCurrentLevel` returned `/Game/ThirdPerson/Lvl_ThirdPerson`; `GetSelectedActors` returned `[]`; `ListSkills` returned `87` keys; `GetSkills` read Python (`BlueprintBasicsSkill`, 3,159 chars), Blueprint UAsset (`Skill_PCGGraphGeneration_C`, 10,114 chars), and Markdown (`/Skills/Engine/unreal-log-triage`, 5,499 chars) instructions. |
 | Live UE 5.8 read-only session | Verified against live UE 5.8 on custom port `9999` (`0.1.6`, automatically switching sessions from UE 5.9 without restarting Antigravity): `GetMcpServerStates` reported `MCP_SERVER_STATUS_READY`, `8` total tools (`5` local + `3` UE 5.8 upstream: `list_toolsets`, `describe_toolset`, `call_tool`), `0` `disabledTools`, `0` non-empty `toolErrors`; `ue_status` reported connected (`3` UE tools); `list_toolsets` returned `53` toolsets; `describe_toolset` returned full schemas for `EditorToolset.EditorAppToolset`, `editor_toolset.toolsets.scene.SceneTools`, and `ToolsetRegistry.AgentSkillToolset`; `call_tool` returned `/Temp/Untitled_1` (`SceneTools.get_current_level`), `[]` (`EditorAppToolset.GetSelectedActors`), `20` keys (`AgentSkillToolset.ListSkills`, matching the 21-entry UE 5.8 offline catalog except the project-disabled `ChaosClothAssetConversionSkill`), and all 3 UE 5.8 `AgentSkillToolset.GetSkills` formats — Python (`BlueprintBasicsSkill`, 1,822 chars), Blueprint UAsset (`Skill_PCGGraphGeneration_C`, 10,107 chars), and C++ `/Script/` (`DataflowGraphEditingSkill`, 151,821 chars). |
 
@@ -119,9 +121,13 @@ python -m unittest discover -s tests -v
 ## Related projects
 
 - [EpicGames/unreal-engine-skills-for-claude-code-plugin](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin) — upstream MIT-licensed Claude Code plugin.
-- `codex-unreal-engine-skills` (0.1.8) — sibling Codex adaptation from which the four skills and workflow reader were ported.
-- `dsh-unreal-engine-skills` (1.2.0) — sibling DeepSeek Harness bundle referenced for security notes and `logo.svg`.
+- [codex-unreal-engine-skills](https://github.com/liuli-zsl/codex-unreal-engine-skills) (0.1.8) — sibling Codex adaptation from which the four skills and workflow reader were ported.
+- [dsh-unreal-engine-skills](https://github.com/liuli-zsl/dsh-unreal-engine-skills) (1.2.0) — sibling DeepSeek Harness bundle referenced for security notes and `logo.svg`.
+
+## Support
+
+`liuli-zsl` maintains this Antigravity adaptation. Report installation and connection problems in [GitHub Issues](https://github.com/liuli-zsl/antigravity-unreal-engine-skills/issues).
 
 ## License
 
-Maintained locally by `liuli-zsl` (not yet published to a remote repository). This repository and installable plugin carry the MIT license with Epic Games' copyright notice ([`LICENSE`](LICENSE), [`plugins/unreal-engine/LICENSE`](plugins/unreal-engine/LICENSE), [`UPSTREAM.md`](plugins/unreal-engine/UPSTREAM.md)). Third-party Apache-2.0 and MIT libraries bundled into `assets/settings.html` are listed in [`THIRD_PARTY_NOTICES.md`](plugins/unreal-engine/THIRD_PARTY_NOTICES.md). This is an unofficial adaptation and is not affiliated with or endorsed by Epic Games.
+Maintained by `liuli-zsl`. This repository and installable plugin carry the MIT license with Epic Games' copyright notice ([`LICENSE`](LICENSE), [`plugins/unreal-engine/LICENSE`](plugins/unreal-engine/LICENSE), [`UPSTREAM.md`](plugins/unreal-engine/UPSTREAM.md)). Third-party Apache-2.0 and MIT libraries bundled into `assets/settings.html` are listed in [`THIRD_PARTY_NOTICES.md`](plugins/unreal-engine/THIRD_PARTY_NOTICES.md). This is an unofficial adaptation and is not affiliated with or endorsed by Epic Games.
