@@ -22,7 +22,9 @@
 ## Antigravity 格式约束
 
 - `plugin.json` 仅允许使用 Antigravity 支持的顶层字段：`$schema`、`name`、`displayName`、`description`、`version`、`author`、`homepage`、`repository`、`logo`、`suggestedPrompts`（最多 3 条）、`disabled`。禁止加入 `license`、`keywords` 等未定义字段（会被静默丢弃）。
-- 插件内置 MCP 通过 `mcp_config.json` 声明 `unreal-mcp` 为 `"command": "node"` 启动 `${PLUGIN_ROOT}/scripts/unreal-mcp-server.mjs`，默认开箱连接 `http://127.0.0.1:8000/mcp`，并通过 `ui://unreal-mcp/settings.html`（`aux_pane` + `global` 入口）提供预填默认值的 **Unreal Editor 连接** 面板，配置持久化在 `${PLUGIN_DATA}/endpoint.json`。不要在仓库或插件目录提交 `node_modules` 或前端构建依赖。多编辑器同时连接时，在全局 `~/.gemini/config/mcp_config.json` 添加不同名 Streamable HTTP 条目（使用 `"url"`，不支持旧版 SSE）。
+- 插件内置 MCP 通过 `mcp_config.json` 声明服务键 `"ue"`（`plugin.json` 中 `"name": "unreal-engine"`，实际按安装目录名命名空间为 `antigravity-unreal-engine-skills_ue`），使用 `"command": "node"` 启动 `${PLUGIN_ROOT}/scripts/unreal-mcp-server.mjs`，默认开箱连接 `http://127.0.0.1:8000/mcp`，并通过 `ui://unreal-mcp/settings.html`（`open_settings` 注册 `aux_pane` + `global` 入口）提供预填默认值的 **Unreal Editor 连接** 面板，配置持久化在 `${PLUGIN_DATA}/endpoint.json`。
+- **工具名长度硬约束**：Antigravity 要求 `mcp_<pluginDirOrName>_<serverKey>_<toolName>` 严格满足 `^[a-zA-Z0-9_-]{1,64}$`，超长会被自动加入 `disabledTools` 并隐藏 MCP App UI 入口。因此不要将安装目录名、`plugin.json` `name`、服务键 `"ue"` 或本地工具名（`open_settings`、`ue_status`、`save_settings`、`reset_settings`、`check_connection`）改长（当前 `mcp_antigravity-unreal-engine-skills_ue_` 前缀占 40 字符，给工具名留出 24 字符）。
+- 不要在仓库或插件目录提交 `node_modules` 或前端构建依赖。多编辑器同时连接时，在全局 `~/.gemini/config/mcp_config.json` 添加不同名 Streamable HTTP 条目（使用 `"url"`，不支持旧版 SSE）。
 - 技能置于 `skills/<name>/SKILL.md`，frontmatter 包含 `name` 与 `description`。
 - 禁止加回 Codex 专有内容：各技能下的 `agents/openai.yaml`、`openai/settings` 设置服务（`settings_server.py`、`configure_endpoint.py`）、`mcp.json`、`.agents/plugins/marketplace.json`。
 - 仓库不配置 `.agents/plugins.json`（避免工作区插件与全局安装副本重名冲突而被静默丢弃），不自动生成 hooks 或常驻 `rules/AGENTS.md`。
@@ -31,7 +33,7 @@
 
 撰写或修改 README 前，重读 `$zsl-common-skills` 的“写作和审阅 README”。
 
-- 首页面向希望用本机 Antigravity 操作 Unreal Editor 的开发者。在插件可安装后，首页优先说明复制安装命令、开箱默认 `http://127.0.0.1:8000/mcp` 与三种 **Unreal Editor 连接** 图形面板入口（左侧栏 **Plugins → Unreal Editor 连接**、侧栏 **`+` → Unreal Editor 连接**、插件推荐提示 / `open_unreal_settings`）、在目标 UE 编辑器启用 `Unreal MCP` 与工具集并确认监听、以及在 Antigravity 对话中通过“读取当前选中的 Actor”验证第一次连接（返回空列表也是有效结果）。
+- 首页面向希望用本机 Antigravity 操作 Unreal Editor 的开发者。在插件可安装后，首页优先说明复制安装命令、开箱默认 `http://127.0.0.1:8000/mcp` 与三种 **Unreal Editor 连接** 图形面板入口（左侧栏 **Plugins → Unreal Editor 连接**、侧栏 **`+` → Unreal Editor 连接**、插件推荐提示 / `open_settings`）、在目标 UE 编辑器启用 `Unreal MCP` 与工具集并确认监听、以及在 Antigravity 对话中通过“读取当前选中的 Actor”验证第一次连接（返回空列表也是有效结果）。
 - 从 `plugins/antigravity-unreal-engine-skills/plugin.json` 核对身份与版本，从 `mcp_config.json` 与 `scripts/unreal-mcp-server.mjs` 核对连接方式、默认值、校验和持久化路径，从 `skills/*/SKILL.md` 核对技能入口，从 `Tools/Docs/CHANGELOG.md` 核对历史细节。仅将对读者有参考价值的验证结论保留在首页。
 - 更新首页后，逐一核对改动涉及的相对链接与命令参数，确保中英文首页（`README.md` 与 `README.zh-CN.md`）的版本号、安装步骤、端口配置规则与验证范围一致。
 - 本项目维护者为 `liuli-zsl`（非官方适配，未与 Epic Games 关联）；公开 GitHub 仓库发布并配置远程后再补充 Issues 反馈入口。
@@ -69,6 +71,6 @@ git ls-files -- Tools/Docs/Plan/
 
 区分四个验证层级并在交付与文档中分开记录：
 1. **静态检查**：JSON 解析、Markdown 相对链接与锚点、技能 frontmatter、残留平台词筛查、离线查找脚本单元测试。
-2. **安装副本加载**：`robocopy` 安装到 `~/.gemini/config/plugins/antigravity-unreal-engine-skills/`，通过 Language Server `GetAllPlugins` 核对插件、技能与 MCP 条目加载，以及源码与安装目录哈希一致性。
+2. **安装副本与宿主状态检查**：`robocopy` 安装到 `~/.gemini/config/plugins/antigravity-unreal-engine-skills/`，校验源码与安装目录哈希一致；调用 Language Server `GetAllPlugins` 与 **`GetMcpServerStates`**，核对插件、技能、MCP 服务处于 `MCP_SERVER_STATUS_READY`、且 **`toolErrors` 与 `disabledTools` 均为空**、`toolUiMeta` 入口已注册。
 3. **编辑器只读调用**：在运行中的 UE 编辑器上先发现工具 schema，再串行执行真实只读 MCP 调用（例如读取选中 Actor 或关卡名）。
 4. **编辑与编译验证**：仅在用户明确授权后执行的编辑器修改或编译动作。

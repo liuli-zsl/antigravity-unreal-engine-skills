@@ -4,7 +4,7 @@ English | [简体中文](README.zh-CN.md)
 
 Use a local Antigravity session to operate Unreal Editor through MCP, read version-matched built-in workflows for your project, or author toolsets and Unreal Agent Skills. This unofficial plugin adapts [Epic's Claude Code skills](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin) and brings versioned UE workflow lookup into Antigravity.
 
-Version **0.1.4** supports **UE 5.8 and 5.9** in one plugin. Its three upstream-derived skills incorporate Epic's **3.1.2** update.
+Version **0.1.5** supports **UE 5.8 and 5.9** in one plugin. Its three upstream-derived skills incorporate Epic's **3.1.2** update.
 
 ## Install
 
@@ -16,13 +16,13 @@ robocopy plugins\antigravity-unreal-engine-skills "$env:USERPROFILE\.gemini\conf
 
 `robocopy` exit codes below `8` indicate success.
 
-The bundled `unreal-mcp` bridge (`scripts/unreal-mcp-server.mjs`) connects out-of-the-box to `http://127.0.0.1:8000/mcp` with no mandatory setup form before enabling.
+The bundled `ue` bridge (`scripts/unreal-mcp-server.mjs`, runtime server name `antigravity-unreal-engine-skills_ue`) connects out-of-the-box to `http://127.0.0.1:8000/mcp` with no mandatory setup form before enabling.
 
 ## Editor setup and first verification
 
 1. Open the target project in Unreal Editor, enable **Unreal MCP** (`ModelContextProtocol`) and **All Toolsets** (or the individual toolsets you need), and restart the editor if prompted.
 2. Confirm the MCP server is listening (UE 5.8 defaults auto-start to off; UE 5.9 Preview defaults to on). To start it manually for the current session on port `8000`, run `ModelContextProtocol.StartServer 8000` in the editor console (`~`). See [setup.md](plugins/antigravity-unreal-engine-skills/skills/unreal-mcp/references/setup.md).
-3. In an Antigravity chat on the same host, ask: **"Read the currently selected level actors using Unreal MCP without modifying the project."** A successful response returning an empty list means no actors are selected. (If the editor started after Antigravity initialized, ask the agent to run `unreal_mcp_status` or click **检测连接 / 刷新工具** in the settings panel.)
+3. In an Antigravity chat on the same host, ask: **"Read the currently selected level actors using Unreal MCP without modifying the project."** A successful response returning an empty list means no actors are selected. (If the editor started after Antigravity initialized, ask the agent to run `ue_status` or click **检测连接 / 刷新工具** in the settings panel.)
 
 When connected, use the tool catalog advertised by the running editor: UE 5.8 exposes `describe_toolset`, while UE 5.9 Preview exposes `describe_toolsets` and `describe_tools`. With multiple editors open, assign distinct ports and verify the active project instance. See [`unreal-mcp`](plugins/antigravity-unreal-engine-skills/skills/unreal-mcp/SKILL.md) and [operations.md](plugins/antigravity-unreal-engine-skills/skills/unreal-mcp/references/operations.md).
 
@@ -33,7 +33,7 @@ The plugin's [`mcp_config.json`](plugins/antigravity-unreal-engine-skills/mcp_co
 1. Open the **Unreal Editor 连接** panel via any of three entrypoints:
    - Left sidebar **Plugins → Unreal Editor 连接**
    - Conversation side pane **`+` → Unreal Editor 连接**
-   - Clicking the first starter prompt on the plugin page (or asking the agent to run `open_unreal_settings`)
+   - Clicking the first starter prompt on the plugin page (or asking the agent to run `open_settings`)
 2. Edit **IP / 主机名** (IPv4, IPv6, or hostname), **端口号** (`1`–`65535`), or **URL 路径** (starting with `/`) and click **保存地址 / Save**; click **恢复默认值 / Restore Defaults** to restore `http://127.0.0.1:8000/mcp`; click **检测连接 / 刷新工具** to probe the editor and refresh forwarded tools.
 3. Saved custom endpoints persist in `${PLUGIN_DATA}/endpoint.json` (with `endpoint.json.bak` backup), preserve an existing `https` scheme on ordinary edits, and survive plugin reinstalls and upgrades.
 
@@ -51,7 +51,7 @@ Only when connecting to multiple concurrently running editors at once:
 }
 ```
 
-2. Do **not** define another global server with the same name `unreal-mcp` (server names are global across user config and plugins).
+2. Do **not** define another global server named `ue` or `antigravity-unreal-engine-skills_ue` (server names are global across user config and plugins).
 3. Do **not** rely on editing the installed copy at `~/.gemini/config/plugins/antigravity-unreal-engine-skills/mcp_config.json`, as reinstalling or updating the plugin overwrites it.
 4. Agents must only modify global `~/.gemini/config/mcp_config.json` when you explicitly ask them to.
 
@@ -92,8 +92,8 @@ Compilation, Live Coding, and scripts that trigger compilation require explicit 
 
 | Scope | Result |
 | --- | --- |
-| Static checks & unit tests (`0.1.4`) | Passed: `node --check scripts/unreal-mcp-server.mjs`, `python -m unittest discover -s tests -v` (`5` tests covering versioned workflow lookup, pre-filled defaults, persistence/backup, IPv6/HTTPS, input validation, reset, and mock JSON/SSE Streamable HTTP forwarding), `check_links.py`, and residual platform term check. |
-| Plugin installation & host loading (`0.1.4`) | Installed to `~/.gemini/config/plugins/antigravity-unreal-engine-skills/` (`19` files, SHA-256 identical to source). `RefreshMcpServers` succeeded and `GetAllPlugins` reported version `0.1.4` enabled with all 4 skills (`create-toolset`, `unreal-engine-workflows`, `unreal-mcp`, `unreal-skill`) and stdio bridge `antigravity-unreal-engine-skills_unreal-mcp`. |
+| Static checks & unit tests (`0.1.5`) | Passed: `node --check scripts/unreal-mcp-server.mjs`, `python -m unittest discover -s tests -v` (`6` tests including the 64-character `^[a-zA-Z0-9_-]{1,64}$` tool-name limit check), `check_links.py`, and residual platform term check. |
+| Plugin installation & host loading (`0.1.5`) | Installed to `~/.gemini/config/plugins/antigravity-unreal-engine-skills/` (`19` files, SHA-256 identical to source). `GetMcpServerStates` reported `antigravity-unreal-engine-skills_ue` at `MCP_SERVER_STATUS_READY` (`version: 0.1.5`) with empty `toolErrors`, no `disabledTools`, `open_settings.json` / `ue_status.json` cached, and `toolUiMeta.open_settings.entrypoints` exposing both `AUX_PANE` and `GLOBAL` (**Unreal Editor 连接**). |
 | Live UE editor read-only call & UI click-through | Unverified: UI rendering/button clicks and live Unreal Editor MCP tool calls remain to be verified interactively in the app. |
 
 See [Tools/Docs/CHANGELOG.md](Tools/Docs/CHANGELOG.md) for per-version verification details.

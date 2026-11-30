@@ -3,6 +3,7 @@
 import http.server
 import json
 import os
+import re
 import subprocess
 import tempfile
 import threading
@@ -201,6 +202,31 @@ class MockUnrealMcpServer:
 
 
 class McpServerTest(unittest.TestCase):
+    def test_antigravity_tool_name_length_limit(self):
+        plugin_name = json.loads((PACKAGE / "plugin.json").read_text(encoding="utf-8"))["name"]
+        servers = json.loads((PACKAGE / "mcp_config.json").read_text(encoding="utf-8"))["mcpServers"]
+        self.assertEqual(len(servers), 1)
+        server_key = next(iter(servers))
+
+        with tempfile.TemporaryDirectory() as tmp, McpClientProcess(Path(tmp) / "plugin_data") as client:
+            local_tools = [t["name"] for t in client.request("tools/list")["result"]["tools"]]
+
+        ue_core_tools = [
+            "list_toolsets",
+            "describe_toolset",
+            "describe_toolsets",
+            "describe_tools",
+            "call_tool",
+        ]
+        for prefix_owner in (plugin_name, PACKAGE.name):
+            for tool_name in [*local_tools, *ue_core_tools]:
+                full_name = f"mcp_{prefix_owner}_{server_key}_{tool_name}"
+                self.assertRegex(
+                    full_name,
+                    re.compile(r"^[a-zA-Z0-9_-]{1,64}$"),
+                    f"Tool name exceeds 64 chars or uses invalid chars: {full_name!r} (len={len(full_name)})",
+                )
+
     def test_defaults_and_ui_resource(self):
         with tempfile.TemporaryDirectory() as tmp:
             data_dir = Path(tmp) / "plugin_data"
@@ -216,27 +242,30 @@ class McpServerTest(unittest.TestCase):
                 self.assertIn('value="/mcp"', html)
 
                 opened = client.request(
-                    "tools/call", {"name": "open_unreal_settings", "arguments": {}}
+                    "tools/call", {"name": "open_settings", "arguments": {}}
                 )["result"]["structuredContent"]
                 self.assertEqual(opened["url"], "http://127.0.0.1:8000/mcp")
                 self.assertEqual(opened["source"], "default")
                 self.assertEqual(opened["values"], {"ip": "127.0.0.1", "port": 8000, "path": "/mcp"})
                 self.assertFalse((data_dir / "endpoint.json").exists())
 
+                status = client.request(
+                    "tools/call", {"name": "ue_status", "arguments": {}}
+                )["result"]["structuredContent"]
+                self.assertEqual(status["url"], "http://127.0.0.1:8000/mcp")
+
     def test_persistence_validation_ipv6_https_and_reset(self):
         with tempfile.TemporaryDirectory() as tmp:
             data_dir = Path(tmp) / "plugin_data"
             with McpClientProcess(data_dir) as client:
-                # Save custom IPv6 endpoint
                 saved = client.request(
                     "tools/call",
-                    {"name": "unreal_mcp_save_settings", "arguments": {"ip": "::1", "port": 8123, "path": "/ue/mcp"}},
+                    {"name": "save_settings", "arguments": {"ip": "::1", "port": 8123, "path": "/ue/mcp"}},
                 )["result"]
                 self.assertFalse(saved.get("isError", False))
                 self.assertEqual(saved["structuredContent"]["url"], "http://[::1]:8123/ue/mcp")
                 self.assertEqual(saved["structuredContent"]["source"], "custom")
 
-                # Invalid inputs must be rejected without clobbering endpoint.json
                 for bad in (
                     {"ip": "http://127.0.0.1", "port": 8000, "path": "/mcp"},
                     {"ip": "127.0.0.1:8000", "port": 8000, "path": "/mcp"},
@@ -248,32 +277,35 @@ class McpServerTest(unittest.TestCase):
                     {"ip": "127.0.0.1", "port": 8000, "path": "/mcp space"},
                 ):
                     err = client.request(
-                        "tools/call", {"name": "unreal_mcp_save_settings", "arguments": bad}
+                        "tools/call", {"name": "save_settings", "arguments": bad}
                     )["result"]
                     self.assertTrue(err.get("isError"), f"Expected rejection for {bad}")
 
-            # Cross-process persistence and backup creation
             with McpClientProcess(data_dir) as client2:
                 opened = client2.request(
-                    "tools/call", {"name": "open_unreal_settings", "arguments": {}}
+                    "tools/call", {"name": "open_settings", "arguments": {}}
                 )["result"]["structuredContent"]
                 self.assertEqual(opened["url"], "http://[::1]:8123/ue/mcp")
 
+                checked = client2.request(
+                    "tools/call", {"name": "check_connection", "arguments": {}}
+                )["result"]["structuredContent"]
+                self.assertEqual(checked["url"], "http://[::1]:8123/ue/mcp")
+
                 reset = client2.request(
-                    "tools/call", {"name": "unreal_mcp_reset_settings", "arguments": {}}
+                    "tools/call", {"name": "reset_settings", "arguments": {}}
                 )["result"]["structuredContent"]
                 self.assertEqual(reset["url"], "http://127.0.0.1:8000/mcp")
                 self.assertEqual(reset["source"], "default")
                 self.assertTrue((data_dir / "endpoint.json.bak").exists())
 
-            # Existing HTTPS scheme must be preserved across ordinary saves
             (data_dir / "endpoint.json").write_text(
                 json.dumps({"url": "https://ue.internal:8443/mcp"}), encoding="utf-8"
             )
             with McpClientProcess(data_dir) as client3:
                 saved_https = client3.request(
                     "tools/call",
-                    {"name": "unreal_mcp_save_settings", "arguments": {"ip": "ue.internal", "port": 9443, "path": "/v2"}},
+                    {"name": "save_settings", "arguments": {"ip": "ue.internal", "port": 9443, "path": "/v2"}},
                 )["result"]["structuredContent"]
                 self.assertEqual(saved_https["url"], "https://ue.internal:9443/v2")
                 self.assertEqual(saved_https["scheme"], "https")
@@ -288,7 +320,7 @@ class McpServerTest(unittest.TestCase):
                     saved = client.request(
                         "tools/call",
                         {
-                            "name": "unreal_mcp_save_settings",
+                            "name": "save_settings",
                             "arguments": {"ip": "127.0.0.1", "port": mock.port, "path": "/mcp"},
                         },
                     )["result"]["structuredContent"]
@@ -298,7 +330,7 @@ class McpServerTest(unittest.TestCase):
 
                     tools = client.request("tools/list")["result"]["tools"]
                     names = [t["name"] for t in tools]
-                    self.assertIn("open_unreal_settings", names)
+                    self.assertIn("open_settings", names)
                     self.assertIn("list_toolsets", names)
                     self.assertIn("get_selected_actors", names)
 

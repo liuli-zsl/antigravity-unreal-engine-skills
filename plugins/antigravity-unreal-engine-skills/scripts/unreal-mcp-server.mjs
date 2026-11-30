@@ -17,7 +17,7 @@ import path from "node:path";
 import readline from "node:readline";
 import { fileURLToPath } from "node:url";
 
-const VERSION = "0.1.4";
+const VERSION = "0.1.5";
 const PROTOCOL_VERSION = "2025-03-26";
 const DEFAULTS = Object.freeze({ ip: "127.0.0.1", port: 8000, path: "/mcp" });
 const DEFAULT_URL = "http://127.0.0.1:8000/mcp";
@@ -30,11 +30,11 @@ const PLUGIN_ROOT = path.resolve(__dirname, "..");
 const SETTINGS_HTML_PATH = path.join(PLUGIN_ROOT, "assets", "settings.html");
 
 const LOCAL_TOOL_NAMES = new Set([
-  "open_unreal_settings",
-  "unreal_mcp_status",
-  "unreal_mcp_save_settings",
-  "unreal_mcp_reset_settings",
-  "unreal_mcp_check_connection",
+  "open_settings",
+  "ue_status",
+  "save_settings",
+  "reset_settings",
+  "check_connection",
 ]);
 
 function getDataDir() {
@@ -412,7 +412,7 @@ async function refreshUpstreamTools(url, timeoutMs = PROBE_TIMEOUT_MS) {
 
 const LOCAL_TOOLS = [
   {
-    name: "open_unreal_settings",
+    name: "open_settings",
     title: "Unreal Editor 连接",
     description:
       "Open the Unreal Editor MCP connection settings panel (IP, port, URL path) with pre-filled defaults and live connection status.",
@@ -433,7 +433,7 @@ const LOCAL_TOOLS = [
     },
   },
   {
-    name: "unreal_mcp_status",
+    name: "ue_status",
     title: "检测 Unreal MCP 连接",
     description:
       "Probe the configured Unreal Editor MCP endpoint, report instance metadata, and refresh the forwarded Unreal tool list.",
@@ -448,7 +448,7 @@ const LOCAL_TOOLS = [
     },
   },
   {
-    name: "unreal_mcp_save_settings",
+    name: "save_settings",
     title: "保存 Unreal MCP 地址",
     description: "Validate and persist IP/host, port, and URL path for the Unreal MCP bridge.",
     inputSchema: {
@@ -467,7 +467,7 @@ const LOCAL_TOOLS = [
     },
   },
   {
-    name: "unreal_mcp_reset_settings",
+    name: "reset_settings",
     title: "恢复默认 Unreal MCP 地址",
     description: "Restore and save the default http://127.0.0.1:8000/mcp Unreal MCP endpoint.",
     inputSchema: {
@@ -481,7 +481,7 @@ const LOCAL_TOOLS = [
     },
   },
   {
-    name: "unreal_mcp_check_connection",
+    name: "check_connection",
     title: "刷新 Unreal MCP 连接",
     description: "Probe the configured Unreal MCP endpoint from the settings panel.",
     inputSchema: {
@@ -537,7 +537,7 @@ async function handleToolCall(params) {
   const name = params && params.name;
   const args = (params && params.arguments) || {};
 
-  if (name === "open_unreal_settings" || name === "unreal_mcp_check_connection" || name === "unreal_mcp_status") {
+  if (name === "open_settings" || name === "check_connection" || name === "ue_status") {
     const stored = readStoredConfig();
     const conn = await refreshUpstreamTools(stored.url, PROBE_TIMEOUT_MS);
     const payload = buildStatePayload(stored, conn);
@@ -550,7 +550,7 @@ async function handleToolCall(params) {
     };
   }
 
-  if (name === "unreal_mcp_save_settings") {
+  if (name === "save_settings") {
     try {
       const current = readStoredConfig();
       const scheme = current.source === "custom" && current.scheme === "https" ? "https" : "http";
@@ -587,7 +587,7 @@ async function handleToolCall(params) {
     }
   }
 
-  if (name === "unreal_mcp_reset_settings") {
+  if (name === "reset_settings") {
     try {
       const current = readStoredConfig();
       const changedUrl = current.url !== DEFAULT_URL || current.source === "corrupt";

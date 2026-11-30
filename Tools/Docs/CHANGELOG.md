@@ -2,6 +2,14 @@
 
 按版本记录本仓库及可安装插件的实际修改与验证范围，最新版本置顶。
 
+## 0.1.5 — 2026-11-30
+
+- 修复 `0.1.4` 中插件 MCP 工具全名超过 Antigravity 64 字符上限（`^[a-zA-Z0-9_-]{1,64}$`）导致所有工具与 MCP App 界面入口被自动禁用的问题：
+  - 将 `plugin.json` 的 `"name"` 改为 `"unreal-engine"`（版本升至 `0.1.5`），将 `mcp_config.json` 的服务键从 `"unreal-mcp"` 缩短为 `"ue"`（运行时按安装目录名命名空间为 `antigravity-unreal-engine-skills_ue`）。
+  - 将 5 个本地工具精简为 `open_settings`、`ue_status`、`save_settings`、`reset_settings`、`check_connection`，同步重新打包 `assets/settings.html` 与更新 `scripts/unreal-mcp-server.mjs`，使全部本地工具及 UE 5.8/5.9 核心发现工具的全名均保持在 64 字符以内（如 `mcp_antigravity-unreal-engine-skills_ue_open_settings` 为 53 字符，`describe_toolsets` 为 57 字符）。
+- 新增单元测试 `test_antigravity_tool_name_length_limit`，同时校验以 `plugin.json` `name` 与安装目录名作为前缀的 64 字符上限；更新技能文档、`UPSTREAM.md`、`AGENTS.md` 与双语首页。
+- 实测与验收：`node --check`、`python -m unittest discover -s tests -v`（6 项通过）、`check_links.py` 通过；`robocopy` 同步至 `~/.gemini/config/plugins/antigravity-unreal-engine-skills/`（19 个文件 SHA-256 一致）。通过 `GetMcpServerStates` 实测确认 `antigravity-unreal-engine-skills_ue` 状态为 `MCP_SERVER_STATUS_READY`、`toolErrors` 全为空字符串、无 `disabledTools`、已生成 `open_settings.json` / `ue_status.json`，且 `toolUiMeta.open_settings.entrypoints` 同时注册了 `AUX_PANE` 与 `GLOBAL` 入口。
+
 ## 0.1.4 — 2026-11-30
 
 - 将 `unreal-mcp` 从 `0.1.3` 的无默认值 `variables` 弹窗切换为 **Antigravity 原生 MCP App 图形设置面板 + 零依赖 Node.js stdio 桥接服务**：

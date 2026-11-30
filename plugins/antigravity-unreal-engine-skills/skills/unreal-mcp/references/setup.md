@@ -69,7 +69,7 @@ Antigravity's built-in `node` runtime:
 ```json
 {
   "mcpServers": {
-    "unreal-mcp": {
+    "ue": {
       "command": "node",
       "args": [
         "${PLUGIN_ROOT}/scripts/unreal-mcp-server.mjs"
@@ -81,16 +81,18 @@ Antigravity's built-in `node` runtime:
 
 It defaults out-of-the-box to `http://127.0.0.1:8000/mcp` (UE's official
 first-setup default) and forwards tool discovery and `tools/call` to the Unreal
-Editor over Streamable HTTP. It does not support legacy HTTP+SSE endpoints. The
-local UE server has no token authentication by default; keep it on loopback.
+Editor over Streamable HTTP. Antigravity namespaces this server as
+`antigravity-unreal-engine-skills_ue` (`mcp_antigravity-unreal-engine-skills_ue_<tool>`).
+It does not support legacy HTTP+SSE endpoints. The local UE server has no token
+authentication by default; keep it on loopback.
 
 To inspect or change the endpoint for a single active editor (with pre-filled
 defaults `127.0.0.1`, `8000`, `/mcp`):
 
 1. Open the **Unreal Editor 连接** MCP App panel from **Plugins → Unreal Editor
    连接** in the left sidebar, the side-pane **`+` → Unreal Editor 连接** menu,
-   or by calling `open_unreal_settings` (or clicking the first suggested prompt
-   on the plugin page).
+   or by calling `open_settings` (or clicking the first suggested prompt on the
+   plugin page).
 2. Edit **IP / 主机名** (IPv4, IPv6, or hostname; IPv6 brackets are added
    automatically when building the URL), **端口号** (`1`–`65535`), or **URL 路径**
    (starting with `/`), then click **保存地址 / Save** (or **恢复默认值 / Restore
@@ -99,9 +101,9 @@ defaults `127.0.0.1`, `8000`, `/mcp`):
    `endpoint.json.bak` backup), preserves an existing `https` scheme on ordinary
    edits, probes the updated editor, and emits `notifications/tools/list_changed`.
    Saved values survive plugin reinstalls and upgrades.
-4. If the Unreal Editor starts after Antigravity connects, run `unreal_mcp_status`
-   or click **检测连接 / 刷新工具** in the settings panel to refresh forwarded
-   Unreal tools.
+4. If the Unreal Editor starts after Antigravity connects, run `ue_status` or
+   click **检测连接 / 刷新工具** in the settings panel to refresh forwarded Unreal
+   tools.
 
 For multiple concurrently running editors at the same time:
 
@@ -120,7 +122,7 @@ For multiple concurrently running editors at the same time:
 }
 ```
 
-3. Do **not** add another global entry with the same name `unreal-mcp`, and do
+3. Do **not** add another global entry named `ue` or `antigravity-unreal-engine-skills_ue`, and do
    not rely on editing the installed copy under
    `~/.gemini/config/plugins/antigravity-unreal-engine-skills/mcp_config.json`,
    because reinstalling or updating the plugin overwrites the plugin directory.

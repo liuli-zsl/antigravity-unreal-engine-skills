@@ -4,7 +4,7 @@
 
 在本地 Google Antigravity 会话中通过 MCP 操作 Unreal Editor、按目标版本检索内置引擎工作流，或编写工具集与 Unreal Agent Skill。本插件基于 [Epic 官方 Claude Code 插件](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin) 改编，为非官方适配版。
 
-当前版本 **0.1.4**，同一插件支持 **UE 5.8 和 5.9**。三个源自上游的技能已同步 Epic **3.1.2** 更新。
+当前版本 **0.1.5**，同一插件支持 **UE 5.8 和 5.9**。三个源自上游的技能已同步 Epic **3.1.2** 更新。
 
 ## 安装
 
@@ -16,13 +16,13 @@ robocopy plugins\antigravity-unreal-engine-skills "$env:USERPROFILE\.gemini\conf
 
 `robocopy` 退出码小于 `8` 表示成功。
 
-内置的 `unreal-mcp` 桥接服务（`scripts/unreal-mcp-server.mjs`）开箱默认连接 `http://127.0.0.1:8000/mcp`，无需先在弹窗中填写变量即可启用。
+内置的 `ue` 桥接服务（`scripts/unreal-mcp-server.mjs`，运行时服务名 `antigravity-unreal-engine-skills_ue`）开箱默认连接 `http://127.0.0.1:8000/mcp`，无需先在弹窗中填写变量即可启用。
 
 ## 编辑器配置与第一次连接验证
 
 1. 用 Unreal Editor 打开目标工程，启用 **Unreal MCP**（`ModelContextProtocol`）和 **All Toolsets**（或需要的单个工具集），如提示重启则重启编辑器。
 2. 确认 MCP 服务已监听（UE 5.8 默认关闭自动启动，UE 5.9 Preview 默认开启）。若需在当前会话手动启动 `8000` 端口，在编辑器控制台（`~`）执行 `ModelContextProtocol.StartServer 8000`。详见 [setup.md](plugins/antigravity-unreal-engine-skills/skills/unreal-mcp/references/setup.md)。
-3. 在同一主机的 Antigravity 对话中发送：“使用 `unreal-mcp` 技能读取当前选中的关卡 Actor，不修改工程。”成功返回空列表即表示连接正常且当前无选中对象（若编辑器在 Antigravity 初始化之后才打开，可让智能体调用 `unreal_mcp_status` 或在设置面板点 **检测连接 / 刷新工具**）。
+3. 在同一主机的 Antigravity 对话中发送：“使用 `unreal-mcp` 技能读取当前选中的关卡 Actor，不修改工程。”成功返回空列表即表示连接正常且当前无选中对象（若编辑器在 Antigravity 初始化之后才打开，可让智能体调用 `ue_status` 或在设置面板点 **检测连接 / 刷新工具**）。
 
 连接后按编辑器实际提供的工具发现目录：UE 5.8 使用 `describe_toolset`，UE 5.9 Preview 使用 `describe_toolsets` 和 `describe_tools`。多编辑器并行时请分配不同端口并核对当前工程实例。详见 [`unreal-mcp`](plugins/antigravity-unreal-engine-skills/skills/unreal-mcp/SKILL.md) 与 [operations.md](plugins/antigravity-unreal-engine-skills/skills/unreal-mcp/references/operations.md)。
 
@@ -33,7 +33,7 @@ robocopy plugins\antigravity-unreal-engine-skills "$env:USERPROFILE\.gemini\conf
 1. 通过以下任一入口打开 **Unreal Editor 连接** 面板：
    - 左侧栏 **Plugins → Unreal Editor 连接**
    - 对话右侧栏 **`+` → Unreal Editor 连接**
-   - 点击插件详情页第一条推荐提示（或让智能体调用 `open_unreal_settings`）
+   - 点击插件详情页第一条推荐提示（或让智能体调用 `open_settings`）
 2. 修改 **IP / 主机名**（支持 IPv4、IPv6 或主机名）、**端口号**（1–65535）或 **URL 路径**（以 `/` 开头）后点击 **保存地址 / Save**；点击 **恢复默认值 / Restore Defaults** 一键恢复并保存 `http://127.0.0.1:8000/mcp`；点击 **检测连接 / 刷新工具** 探测编辑器并刷新工具目录。
 3. 自定义地址持久化在 `${PLUGIN_DATA}/endpoint.json`（写入前备份为 `endpoint.json.bak`），普通修改保留已有 `https` 协议，插件重装或升级不会覆盖。
 
@@ -51,7 +51,7 @@ robocopy plugins\antigravity-unreal-engine-skills "$env:USERPROFILE\.gemini\conf
 }
 ```
 
-2. **不要**在全局再定义一个同名的 `unreal-mcp`（MCP 服务名在用户配置与所有插件间全局共享）。
+2. **不要**在全局再定义一个同名的 `ue` 或 `antigravity-unreal-engine-skills_ue`（MCP 服务名在用户配置与所有插件间全局共享）。
 3. **不要**依赖直接修改安装副本 `~/.gemini/config/plugins/antigravity-unreal-engine-skills/mcp_config.json`，重装或更新插件会覆盖该目录。
 4. 仅在用户明确要求时，才允许智能体修改全局 `~/.gemini/config/mcp_config.json`。
 
@@ -92,8 +92,8 @@ MCP 连接允许智能体对运行中的编辑器执行广泛操作，包括通�
 
 | 范围 | 结果 |
 | --- | --- |
-| 静态检查与单元测试（`0.1.4`） | 通过 `node --check scripts/unreal-mcp-server.mjs`、`python -m unittest discover -s tests -v`（5 项测试，覆盖版本化工作流检索、预填默认值、持久化与备份、IPv6/HTTPS、非法输入校验、一键恢复默认及模拟 JSON/SSE Streamable HTTP 转发）、`check_links.py` 与残留词检查。 |
-| 插件安装与宿主加载（`0.1.4`） | 已同步到 `~/.gemini/config/plugins/antigravity-unreal-engine-skills/`（共 19 个文件，SHA-256 与源码一致）。`RefreshMcpServers` 返回成功，`GetAllPlugins` 返回版本 `0.1.4` 且处于启用状态，完整加载 4 个技能（`create-toolset`、`unreal-engine-workflows`、`unreal-mcp`、`unreal-skill`）及 stdio 桥接服务 `antigravity-unreal-engine-skills_unreal-mcp`。 |
+| 静态检查与单元测试（`0.1.5`） | 通过 `node --check scripts/unreal-mcp-server.mjs`、`python -m unittest discover -s tests -v`（6 项测试，新增 `^[a-zA-Z0-9_-]{1,64}$` 工具名长度回归检查）、`check_links.py` 与残留词检查。 |
+| 插件安装与宿主加载（`0.1.5`） | 已同步到 `~/.gemini/config/plugins/antigravity-unreal-engine-skills/`（共 19 个文件，SHA-256 与源码一致）。`GetMcpServerStates` 实测 `antigravity-unreal-engine-skills_ue` 处于 `MCP_SERVER_STATUS_READY`（版本 `0.1.5`），`toolErrors` 为空、无 `disabledTools`，已生成 `open_settings.json` / `ue_status.json` 缓存，且 `toolUiMeta.open_settings.entrypoints` 同时包含 `AUX_PANE` 与 `GLOBAL`（**Unreal Editor 连接**）。 |
 | 界面交互与 UE 编辑器只读调用 | 未实测：MCP App 界面渲染点击与连接真实 UE 编辑器的只读调用尚待在桌面端交互验收。 |
 
 各版本的完整验证记录见 [Tools/Docs/CHANGELOG.md](Tools/Docs/CHANGELOG.md)。

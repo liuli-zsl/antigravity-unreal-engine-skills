@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "unreal-mcp": {
+    "ue": {
       "command": "node",
       "args": [
         "${PLUGIN_ROOT}/scripts/unreal-mcp-server.mjs"
