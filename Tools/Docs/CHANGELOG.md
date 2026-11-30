@@ -2,6 +2,13 @@
 
 按版本记录本仓库及可安装插件的实际修改与验证范围，最新版本置顶。
 
+## 0.1.2 — 2026-11-30
+
+- 使用 `robocopy` 将插件安装至 `~/.gemini/config/plugins/antigravity-unreal-engine-skills/`，并核对全部 17 个文件的 SHA-256 哈希与源码一致。
+- 通过 Antigravity Language Server `GetAllPlugins` 验证插件已加载且处于启用状态（`disabled: false`、`isGlobal: true`），发现全部 4 个技能（`create-toolset`、`unreal-engine-workflows`、`unreal-mcp`、`unreal-skill`）及命名空间化的 MCP 服务 `antigravity-unreal-engine-skills_unreal-mcp`（`originalServerName: unreal-mcp`，`serverUrl: http://127.0.0.1:8000/mcp`；另确认查询脚本应读取 `serverName` 字段而非 `name`）。
+- 静态复检：`python -m unittest discover -s tests -v`（2 项测试）、`check_links.py` 全部通过；更新双语首页与随包 README 至 `0.1.2`。
+- 未实测项：当前验证会话未出现 `unreal-mcp` MCP 工具，未启动或连接运行中的 UE 编辑器执行只读调用。
+
 ## 0.1.1 — 2026-11-30
 
 - 从 `codex-unreal-engine-skills`（0.1.8）移植四个技能到 `plugins/antigravity-unreal-engine-skills/skills/`：`unreal-mcp`、`unreal-engine-workflows`、`create-toolset`、`unreal-skill`（含 UE 5.8/5.9 共用 21 项与 5.9 新增 57 项工作流清单及 Python 离线读取器）。

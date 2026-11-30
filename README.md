@@ -4,7 +4,7 @@ English | [简体中文](README.zh-CN.md)
 
 Use a local Antigravity session to operate Unreal Editor through MCP, read version-matched built-in workflows for your project, or author toolsets and Unreal Agent Skills. This unofficial plugin adapts [Epic's Claude Code skills](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin) and brings versioned UE workflow lookup into Antigravity.
 
-Version **0.1.1** supports **UE 5.8 and 5.9** in one plugin. Its three upstream-derived skills incorporate Epic's **3.1.2** update.
+Version **0.1.2** supports **UE 5.8 and 5.9** in one plugin. Its three upstream-derived skills incorporate Epic's **3.1.2** update.
 
 ## Install
 
@@ -81,9 +81,9 @@ Compilation, Live Coding, and scripts that trigger compilation require explicit 
 
 | Scope | Result |
 | --- | --- |
-| Static checks & unit tests (`0.1.1`) | Passed: `python -m unittest discover -s tests -v` (2 tests), workflow CLI lookup, JSON parsing, SKILL frontmatter, relative Markdown link/anchor check, and residual platform term check. |
-| Plugin installation & host loading | Not yet installed or verified in `0.1.1` (scheduled for `0.1.2`). |
-| Live UE editor read-only call | Not yet verified in Antigravity. |
+| Static checks & unit tests | Passed: `python -m unittest discover -s tests -v` (2 tests), workflow CLI lookup, JSON parsing, SKILL frontmatter, relative Markdown link/anchor check, and residual platform term check. |
+| Plugin installation & host loading (`0.1.2`) | Installed to `~/.gemini/config/plugins/antigravity-unreal-engine-skills/` (`17` files, SHA-256 identical to source). `GetAllPlugins` reported the plugin enabled with all 4 skills (`create-toolset`, `unreal-engine-workflows`, `unreal-mcp`, `unreal-skill`) and MCP server `antigravity-unreal-engine-skills_unreal-mcp` (`originalServerName`: `unreal-mcp`, `http://127.0.0.1:8000/mcp`). |
+| Live UE editor read-only call | Unverified: no `unreal-mcp` tools were exposed in the active verification session, and no UE editor call was executed. |
 
 See [Tools/Docs/CHANGELOG.md](Tools/Docs/CHANGELOG.md) for per-version verification details.
 

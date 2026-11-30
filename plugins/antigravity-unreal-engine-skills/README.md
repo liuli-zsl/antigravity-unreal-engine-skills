@@ -2,7 +2,7 @@
 
 English | [简体中文](README.zh-CN.md)
 
-Current version: **0.1.1**. Unofficial Antigravity adaptation of Epic Games' Unreal Engine Skills (3.1.2) and version-matched built-in workflows for **UE 5.8 and 5.9**.
+Current version: **0.1.2**. Unofficial Antigravity adaptation of Epic Games' Unreal Engine Skills (3.1.2) and version-matched built-in workflows for **UE 5.8 and 5.9**.
 
 ## Quick start
 

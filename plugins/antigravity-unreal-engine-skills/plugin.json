@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "antigravity-unreal-engine-skills",
   "displayName": "Unreal Engine Skills for Antigravity",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Operate a local Unreal Editor through Epic's Unreal MCP and read version-matched built-in UE 5.8 and 5.9 workflows from Antigravity. Unofficial adaptation of Epic Games' Claude Code skills.",
   "author": {
     "name": "liuli-zsl",

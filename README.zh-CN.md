@@ -4,7 +4,7 @@
 
 在本地 Google Antigravity 会话中通过 MCP 操作 Unreal Editor、按目标版本检索内置引擎工作流，或编写工具集与 Unreal Agent Skill。本插件基于 [Epic 官方 Claude Code 插件](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin) 改编，为非官方适配版。
 
-当前版本 **0.1.1**，同一插件支持 **UE 5.8 和 5.9**。三个源自上游的技能已同步 Epic **3.1.2** 更新。
+当前版本 **0.1.2**，同一插件支持 **UE 5.8 和 5.9**。三个源自上游的技能已同步 Epic **3.1.2** 更新。
 
 ## 安装
 
@@ -81,9 +81,9 @@ MCP 连接允许智能体对运行中的编辑器执行广泛操作，包括通�
 
 | 范围 | 结果 |
 | --- | --- |
-| 静态检查与单元测试（`0.1.1`） | 通过 `python -m unittest discover -s tests -v`、工作流读取命令、JSON 解析、SKILL frontmatter、相对链接与残留词检查（详情见变更记录）。 |
-| 插件安装与宿主加载 | `0.1.1` 尚未安装验证（将在 `0.1.2` 完成安装与加载核对）。 |
-| 运行中 UE 编辑器只读调用 | 尚未在 Antigravity 中实测。 |
+| 静态检查与单元测试 | 通过 `python -m unittest discover -s tests -v`（2 项测试）、工作流读取命令、JSON 解析、SKILL frontmatter、相对链接与残留词检查。 |
+| 插件安装与宿主加载（`0.1.2`） | 已复制到 `~/.gemini/config/plugins/antigravity-unreal-engine-skills/`（共 17 个文件，SHA-256 与源码一致）。`GetAllPlugins` 确认插件已启用，加载 4 个技能（`create-toolset`、`unreal-engine-workflows`、`unreal-mcp`、`unreal-skill`）及 MCP 服务 `antigravity-unreal-engine-skills_unreal-mcp`（`originalServerName`: `unreal-mcp`，`http://127.0.0.1:8000/mcp`）。 |
+| 运行中 UE 编辑器只读调用 | 未实测：当前验证会话未暴露 `unreal-mcp` 工具，未执行 UE 编辑器调用。 |
 
 各版本的完整验证记录见 [Tools/Docs/CHANGELOG.md](Tools/Docs/CHANGELOG.md)。
 
