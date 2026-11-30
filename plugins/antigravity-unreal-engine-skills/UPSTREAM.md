@@ -1,0 +1,24 @@
+# Upstream and adaptation
+
+Origin chain:
+1. [EpicGames/unreal-engine-skills-for-claude-code-plugin](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin) — upstream 3.1.2 (`0e27bde2b55c5d3f6948532f4296aaa3654d8f4b`) and reviewed 3.1.1 (`a6aa73ada02a9fb1f5415bec491f9942c519b297`).
+2. `codex-unreal-engine-skills` 0.1.8 — Codex adaptation of Epic's skills plus the versioned `unreal-engine-workflows` lookup for UE 5.8 and 5.9.
+3. `antigravity-unreal-engine-skills` 0.1.1 (2026-11-30) — this Antigravity adaptation.
+
+This is an unofficial local adaptation, not an official Epic Games or Google Antigravity distribution.
+The upstream MIT license is preserved verbatim in `LICENSE`. The original C++ and Python fenced examples in `create-toolset` and `unreal-skill` are retained. The plugin icon `assets/logo.svg` is adapted from `dsh-unreal-engine-skills` (MIT).
+
+## Changes for Antigravity
+
+- Replaced the Codex plugin manifest and `.agents/plugins/marketplace.json` with an Antigravity `plugin.json` using only supported top-level fields (`$schema`, `name`, `displayName`, `description`, `version`, `author`, `logo`, `suggestedPrompts`).
+- Replaced Codex's `mcp.json` and `openai/settings` local stdio settings service (`settings_server.py`, `configure_endpoint.py`) and per-skill `agents/openai.yaml` metadata with Antigravity's native `mcp_config.json` (`{"mcpServers": {"unreal-mcp": {"url": "http://127.0.0.1:8000/mcp"}}}`).
+- Updated skill, setup, and operations guidance to use Antigravity's MCP discovery, global `~/.gemini/config/mcp_config.json` (or **Additional Options (...) > MCP Servers**) for custom endpoints or multiple editors, and offline workflow lookup from the installed skill directory.
+- Kept task-scoped guidance only (no SessionStart hook, no always-on `rules/AGENTS.md`, and no bundled build/test/cook runner).
+
+## Built-in workflows in 0.1.1
+
+The three client entries `unreal-mcp`, `create-toolset`, and `unreal-skill` adapt Epic's MIT-licensed repository above. The [versioned workflow lookup](skills/unreal-engine-workflows/SKILL.md), its Python reader, and its catalog summaries come from `codex-unreal-engine-skills` 0.1.8.
+
+The [shared catalog](skills/unreal-engine-workflows/references/shared.csv) was checked in upstream adaptation against UE 5.8.4 (CL 58902052) and 5.9.0 (CL 60738873), and the [5.9 additions](skills/unreal-engine-workflows/references/ue5.9.csv) against UE 5.9.0. Each entry identifies its provider and an exact path under that installation's `Engine/`. The catalog counts each workflow once (PCG graph generation includes its native parent, and the 11 C++ readers for PCG Markdown represent the same 11 documents).
+
+The [Canvas integration notes](skills/unreal-engine-workflows/references/canvas-assistant.md) cover the bundled Canvas 0.24.0 authoring skill and Assistant registry access. The public plugin distributes original guidance and source locators. Epic's engine files, Blueprint assets, and Canvas service package stay in the user's installation under the applicable [Unreal Engine terms](https://www.unrealengine.com/en-US/eula/unreal).

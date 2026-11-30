@@ -2,6 +2,14 @@
 
 按版本记录本仓库及可安装插件的实际修改与验证范围，最新版本置顶。
 
+## 0.1.1 — 2026-11-30
+
+- 从 `codex-unreal-engine-skills`（0.1.8）移植四个技能到 `plugins/antigravity-unreal-engine-skills/skills/`：`unreal-mcp`、`unreal-engine-workflows`、`create-toolset`、`unreal-skill`（含 UE 5.8/5.9 共用 21 项与 5.9 新增 57 项工作流清单及 Python 离线读取器）。
+- 移除 Codex 专有文件：各技能下的 `agents/openai.yaml`、`settings_server.py`、`configure_endpoint.py` 及变空的 `unreal-mcp/scripts/` 目录。
+- 改写 `unreal-mcp/SKILL.md`、`setup.md`、`operations.md`、`unreal-engine-workflows/SKILL.md`、`create-toolset/SKILL.md`、`unreal-skill/SKILL.md`、`canvas-assistant.md` 及 `engine_workflows.py` docstring，适配 Antigravity 的 `mcp_config.json`、全局附加端口配置与工具发现流程，保留上游 C++/Python 示例。
+- 新增随包 `UPSTREAM.md`、精简版双语随包 `README.md` / `README.zh-CN.md` 与 `tests/test_engine_workflows.py`；完善仓库双语首页并同步版本至 `0.1.1`。
+- 静态检查与测试：`python -m unittest discover -s tests -v`（2 项测试）、`engine_workflows.py --version 5.9 --show SequencerCameraSkill`、所有 JSON 解析、SKILL frontmatter、Markdown 相对链接/锚点检查及残留平台词筛查均通过。尚未执行本地插件安装、Antigravity 加载校验及 UE 编辑器实测。
+
 ## 0.1.0 — 2026-11-30
 
 - 初始化 `antigravity-unreal-engine-skills` 仓库（`main` 分支），建立根目录 `AGENTS.md`、双语初始首页 `README.md` / `README.zh-CN.md`、本变更记录 `Tools/Docs/CHANGELOG.md`、`.gitignore`（忽略 `/Tools/Docs/Plan/` 与 `__pycache__/`）以及 MIT `LICENSE`。
