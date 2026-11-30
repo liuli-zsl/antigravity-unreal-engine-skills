@@ -2,6 +2,18 @@
 
 按版本记录本仓库及可安装插件的实际修改与验证范围，最新版本置顶。
 
+## 0.1.7 — 2026-11-30
+
+- 补齐运行中 **UE 5.8** 编辑器只读实测结果，并验证从 UE 5.9 切换到 UE 5.8 时在同一插件目录（`unreal-engine`）与同一自定义端口（`9999`）下无需重启 Antigravity 即可自动切换会话与工具目录：
+  - `GetMcpServerStates`（UE 5.8）：`MCP_SERVER_STATUS_READY`，共 **8 个工具**（5 个本地 + 3 个 UE 5.8 上游：`list_toolsets`、`describe_toolset`、`call_tool`）、**0 个 `disabledTools`**、**0 条非空 `toolErrors`**。
+  - `ue_status`：已连接 `http://127.0.0.1:9999/mcp`（发现 3 个上游工具）；`list_toolsets` 返回 **53 个工具集**；`describe_toolset` 串行获取 `EditorToolset.EditorAppToolset`、`editor_toolset.toolsets.scene.SceneTools` 与 `ToolsetRegistry.AgentSkillToolset` 完整 Schema；`call_tool` 返回 `/Temp/Untitled_1`（`SceneTools.get_current_level`）、`[]`（`EditorAppToolset.GetSelectedActors`）、20 个技能键（`AgentSkillToolset.ListSkills`，与离线 21 项目录对齐，仅缺未启用的 `ChaosClothAssetConversionSkill`），`AgentSkillToolset.GetSkills` 成功读回三类格式正文：Python（`BlueprintBasicsSkill`，1,822 字符）、蓝图 UAsset（`Skill_PCGGraphGeneration_C`，10,107 字符）与 C++ `/Script/`（`DataflowGraphEditingSkill`，151,821 字符，验证大返回值稳定传输）。
+- 开源前许可与依赖合规梳理：
+  - 新增 `plugins/unreal-engine/THIRD_PARTY_NOTICES.md`，完整收录 `assets/settings.html` 内联打包的全部 8 个前端 npm 依赖（`@modelcontextprotocol/ext-apps` 2.0.4、`@modelcontextprotocol/client` 2.4.0、`@modelcontextprotocol/core` 2.4.0、`eventsource` 3.0.7、`eventsource-parser` 3.1.1、`jose` 6.2.18、`pkce-challenge` 5.0.2、`zod` 4.6.7）的 Apache-2.0 / MIT 原文声明。
+  - 同步将 `plugin.json`、`scripts/unreal-mcp-server.mjs` 与重新打包的 `assets/settings.html` 版本号升至 `0.1.7`，更新 `UPSTREAM.md`、`AGENTS.md`、随包双语 README 与仓库双语首页。
+- 实测与验收（`0.1.7`）：
+  - 静态检查：`node --check`、`python -m unittest discover -s tests -v`（6 项通过）、`check_links.py` 全部通过；`.gitignore` 对 `Tools/Docs/Plan/` 忽略有效且无被跟踪的本地路径或凭据。
+  - 安装与宿主状态：已通过 `robocopy` 同步 `20` 个文件至 `~/.gemini/config/plugins/unreal-engine/`（SHA-256 全部一致）。`RefreshMcpServers` 后，`GetAllPlugins` 确认加载 `unreal-engine`（`version: 0.1.7`、`isGlobal: true`、4 个技能、服务 `unreal-engine_ue`）；`GetMcpServerStates` 实测 `unreal-engine_ue`（`serverInfo.version: 0.1.7`）处于 `MCP_SERVER_STATUS_READY`，在当前连接的 UE 5.8 会话下暴露 **8 个工具**（5 个本地 + 3 个 UE 5.8 上游）、**无 `disabledTools`**、**0 条非空 `toolErrors`**，且 `toolUiMeta.open_settings.entrypoints` 同时注册了 `MCP_APP_ENTRYPOINT_TYPE_AUX_PANE` 与 `MCP_APP_ENTRYPOINT_TYPE_GLOBAL`（`Unreal Editor 连接`）。
+
 ## 0.1.6 — 2026-11-30
 
 - 将可安装插件源码目录重命名为 `plugins/unreal-engine/`（由 `plugins/antigravity-unreal-engine-skills/` 迁移），同步将全局安装目标目录统一为 `~/.gemini/config/plugins/unreal-engine/`（与 `plugin.json` 的 `"name": "unreal-engine"` 对齐），运行时 MCP 服务名缩短为 `unreal-engine_ue`（21 字符前缀 `mcp_unreal-engine_ue_`），同步更新 `unreal-mcp-server.mjs` 默认数据目录（`${PLUGIN_DATA}` 回退 `plugin_data/unreal-engine`）、`settings.html`、`tests/` 及全仓双语文档。

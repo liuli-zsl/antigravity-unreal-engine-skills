@@ -16,6 +16,7 @@
    - `skills/`（四个技能目录，0.1.1 起提供）
    - `UPSTREAM.md`（来源链与适配差异记录，0.1.1 起提供）
    - `LICENSE`（MIT 许可证，保留 Epic Games 署名）
+   - `THIRD_PARTY_NOTICES.md`（随 `assets/settings.html` 内联打包的前端依赖库 Apache-2.0 / MIT 完整许可声明，0.1.7 起提供）
    - `assets/logo.svg`（插件图标）
 4. 仓库根目录的 `tests/` 用于放置离线查找脚本与 MCP 桥接服务的单元测试（0.1.1 / 0.1.4 起提供）。
 
@@ -62,7 +63,7 @@ git ls-files -- Tools/Docs/Plan/
 ## 来源同步、许可与安全边界
 
 - 技能与工作流目录改编自 `codex-unreal-engine-skills`（0.1.8）与 Epic Games 上游 `unreal-engine-skills-for-claude-code-plugin`（3.1.2）；`shared.csv` 与 `ue5.9.csv` 保持与兄弟仓库一致的条目与去重口径。
-- 许可确认：根目录 `LICENSE` 与插件目录 `plugins/unreal-engine/LICENSE` 均为 MIT 许可证（保留 `Copyright (c) 2026 Epic Games, Inc.`），适用于本仓库及随包分发的技能改编内容；插件图标 `assets/logo.svg` 来自作者的 `dsh-unreal-engine-skills`（MIT）。后续新增内容时保持许可声明清晰、明确非官方适配身份。
+- 许可确认：根目录 `LICENSE` 与插件目录 `plugins/unreal-engine/LICENSE` 均为 MIT 许可证（保留 `Copyright (c) 2026 Epic Games, Inc.`），适用于本仓库及随包分发的技能改编内容；插件图标 `assets/logo.svg` 来自作者的 `dsh-unreal-engine-skills`（MIT）；`assets/settings.html` 内联打包的前端依赖库（`@modelcontextprotocol/ext-apps`、`@modelcontextprotocol/client`、`@modelcontextprotocol/core` 等，Apache-2.0 / MIT）的完整声明见 `plugins/unreal-engine/THIRD_PARTY_NOTICES.md`。后续新增内容时保持许可声明清晰、明确非官方适配身份。
 - 公开文档使用维护者署名 `liuli-zsl`，不写私人本机路径、个人邮箱或密钥。
 - 不顺手修改用户的 `~/.gemini/config/config.json` 或 `~/.gemini/config/mcp_config.json`（仅在用户明确要求时调整全局 MCP 配置），不调用受限的宿主状态写 RPC。
 - 编译、Live Coding 及间接触发编译的脚本需用户明确授权；只读检查不修改资产、不停止 PIE、不保存工程。

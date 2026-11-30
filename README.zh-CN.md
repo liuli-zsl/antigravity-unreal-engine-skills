@@ -4,7 +4,7 @@
 
 在本地 Google Antigravity 会话中通过 MCP 操作 Unreal Editor、按目标版本检索内置引擎工作流，或编写工具集与 Unreal Agent Skill。本插件基于 [Epic 官方 Claude Code 插件](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin) 改编，为非官方适配版。
 
-当前版本 **0.1.6**，同一插件支持 **UE 5.8 和 5.9**。三个源自上游的技能已同步 Epic **3.1.2** 更新。
+当前版本 **0.1.7**，同一插件支持 **UE 5.8 和 5.9**。三个源自上游的技能已同步 Epic **3.1.2** 更新。
 
 ## 安装
 
@@ -92,10 +92,10 @@ MCP 连接允许智能体对运行中的编辑器执行广泛操作，包括通�
 
 | 范围 | 结果 |
 | --- | --- |
-| 静态检查与单元测试（`0.1.6`） | 通过 `node --check plugins/unreal-engine/scripts/unreal-mcp-server.mjs`、`python -m unittest discover -s tests -v`（6 项测试，覆盖全部本地工具与 UE 5.9 长工具名的 64 字符 `^[a-zA-Z0-9_-]{1,64}$` 校验）与 `check_links.py`。 |
-| 插件安装与宿主加载（`0.1.6`） | 已复制到 `~/.gemini/config/plugins/unreal-engine/`（19 个文件 SHA-256 与源码一致）。`GetAllPlugins` 返回 `name: unreal-engine`、`version: 0.1.6`、4 个技能与服务 `unreal-engine_ue`；`GetMcpServerStates` 实测 `MCP_SERVER_STATUS_READY`，共 **75 个工具**（5 个本地 + 70 个 UE 5.9 工具）、**0 个 `disabledTools`**、**0 条非空 `toolErrors`**，`~/.gemini/antigravity/mcp/unreal-engine_ue/` 生成 72 个缓存 JSON。 |
-| 运行中 UE 5.9 编辑器只读实测 | 已在自定义端口 `9999` 实测通过（`0.1.5` 测得，`endpoint.json` 已迁至 `plugin_data/unreal-engine/`）：`ue_status` 发现 70 个工具；`list_toolsets` 返回 150 个工具集；`describe_toolsets` / `describe_tools` 读取 Schema；`GetCurrentLevel` 返回 `/Game/ThirdPerson/Lvl_ThirdPerson`；`GetSelectedActors` 返回 `[]`；`ListSkills` 返回 87 个技能键；`GetSkills` 成功读取 Python（`BlueprintBasicsSkill`，3,159 字符）、蓝图 UAsset（`Skill_PCGGraphGeneration_C`，10,114 字符）与 Markdown（`/Skills/Engine/unreal-log-triage`，5,499 字符）正文。 |
-| 运行中 UE 5.8 编辑器只读实测 | 尚未在 Antigravity 中连机实测（离线工作流检索与单元测试已通过）。 |
+| 静态检查与单元测试（`0.1.7`） | 通过 `node --check plugins/unreal-engine/scripts/unreal-mcp-server.mjs`、`python -m unittest discover -s tests -v`（6 项测试，覆盖全部本地工具与 UE 5.9 长工具名的 64 字符 `^[a-zA-Z0-9_-]{1,64}$` 校验）与 `check_links.py`。 |
+| 插件安装与宿主加载（`0.1.7`） | 已复制到 `~/.gemini/config/plugins/unreal-engine/`（20 个文件 SHA-256 与源码一致）。`GetAllPlugins` 返回 `name: unreal-engine`、`version: 0.1.7`、4 个技能与服务 `unreal-engine_ue`；`GetMcpServerStates` 已在 UE 5.9（75 个工具：5 个本地 + 70 个 UE 5.9，`0.1.6`）与 UE 5.8（8 个工具：5 个本地 + 3 个 UE 5.8，`0.1.6` 与 `0.1.7`）实测确认 `MCP_SERVER_STATUS_READY`、**0 个 `disabledTools`**、**0 条非空 `toolErrors`**。 |
+| 运行中 UE 5.9 编辑器只读实测 | 已在自定义端口 `9999` 实测通过（`0.1.5`–`0.1.6`，`endpoint.json` 已迁至 `plugin_data/unreal-engine/`）：`ue_status` 发现 70 个工具；`list_toolsets` 返回 150 个工具集；`describe_toolsets` / `describe_tools` 读取 Schema；`GetCurrentLevel` 返回 `/Game/ThirdPerson/Lvl_ThirdPerson`；`GetSelectedActors` 返回 `[]`；`ListSkills` 返回 87 个技能键；`GetSkills` 成功读取 Python（`BlueprintBasicsSkill`，3,159 字符）、蓝图 UAsset（`Skill_PCGGraphGeneration_C`，10,114 字符）与 Markdown（`/Skills/Engine/unreal-log-triage`，5,499 字符）正文。 |
+| 运行中 UE 5.8 编辑器只读实测 | 已在自定义端口 `9999` 实测通过（`0.1.6`，由 UE 5.9 切至 UE 5.8 自动切换会话与工具列表，无需重启 Antigravity）：`GetMcpServerStates` 为 `MCP_SERVER_STATUS_READY`，共 8 个工具（5 个本地 + 3 个 UE 5.8 上游：`list_toolsets`、`describe_toolset`、`call_tool`）、0 个 `disabledTools`、0 条非空 `toolErrors`；`ue_status` 返回已连接（3 个工具）；`list_toolsets` 返回 53 个工具集；`describe_toolset` 串行读取 `EditorToolset.EditorAppToolset`、`editor_toolset.toolsets.scene.SceneTools` 与 `ToolsetRegistry.AgentSkillToolset` 完整 Schema；`call_tool` 返回 `/Temp/Untitled_1`（`SceneTools.get_current_level`）、`[]`（`EditorAppToolset.GetSelectedActors`）、20 个技能键（`AgentSkillToolset.ListSkills`，与离线 21 项目录对齐，仅缺未启用的 `ChaosClothAssetConversionSkill`），且 `AgentSkillToolset.GetSkills` 完整读回 UE 5.8 三类格式正文：Python（`BlueprintBasicsSkill`，1,822 字符）、蓝图 UAsset（`Skill_PCGGraphGeneration_C`，10,107 字符）与 C++ `/Script/`（`DataflowGraphEditingSkill`，151,821 字符）。 |
 
 各版本的完整验证记录见 [Tools/Docs/CHANGELOG.md](Tools/Docs/CHANGELOG.md)。
 
@@ -103,7 +103,7 @@ MCP 连接允许智能体对运行中的编辑器执行广泛操作，包括通�
 
 | 路径 | 用途 |
 | --- | --- |
-| [`plugins/unreal-engine/`](plugins/unreal-engine/) | 可安装插件根目录（含 `plugin.json`、`mcp_config.json`、`scripts/unreal-mcp-server.mjs`、`assets/settings.html`、`skills/`、`UPSTREAM.md`、`LICENSE`、`assets/logo.svg`）。 |
+| [`plugins/unreal-engine/`](plugins/unreal-engine/) | 可安装插件根目录（含 `plugin.json`、`mcp_config.json`、`scripts/unreal-mcp-server.mjs`、`assets/settings.html`、`skills/`、`UPSTREAM.md`、`LICENSE`、`THIRD_PARTY_NOTICES.md`、`assets/logo.svg`）。 |
 | [`tests/`](tests/) | 离线工作流读取器与 MCP 桥接设置服务单元测试（`test_engine_workflows.py`、`test_mcp_server.py`）。 |
 | [`AGENTS.md`](AGENTS.md) | 维护约定、Antigravity 格式约束与验证层级说明。 |
 | [`Tools/Docs/CHANGELOG.md`](Tools/Docs/CHANGELOG.md) | 逐版变更记录与验证范围。 |
@@ -124,4 +124,4 @@ python -m unittest discover -s tests -v
 
 ## 许可证
 
-本仓库由 `liuli-zsl` 在本地维护（尚未配置远程或发布）。仓库与可安装插件均采用 MIT 许可证并保留 Epic Games 原版权声明（[仓库许可证](LICENSE)、[插件许可证](plugins/unreal-engine/LICENSE)、[来源说明](plugins/unreal-engine/UPSTREAM.md)）。本项目为非官方适配版，与 Epic Games 无关联或背书关系。
+本仓库由 `liuli-zsl` 在本地维护（尚未配置远程或发布）。仓库与可安装插件均采用 MIT 许可证并保留 Epic Games 原版权声明（[仓库许可证](LICENSE)、[插件许可证](plugins/unreal-engine/LICENSE)、[来源说明](plugins/unreal-engine/UPSTREAM.md)）；`assets/settings.html` 内联打包的 Apache-2.0 / MIT 第三方前端依赖库声明见 [第三方许可声明](plugins/unreal-engine/THIRD_PARTY_NOTICES.md)。本项目为非官方适配版，与 Epic Games 无关联或背书关系。

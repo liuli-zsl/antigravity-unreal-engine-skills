@@ -2,7 +2,7 @@
 
 English | [简体中文](README.zh-CN.md)
 
-Current version: **0.1.6**. Unofficial Antigravity adaptation of Epic Games' Unreal Engine Skills (3.1.2) and version-matched built-in workflows for **UE 5.8 and 5.9**.
+Current version: **0.1.7**. Unofficial Antigravity adaptation of Epic Games' Unreal Engine Skills (3.1.2) and version-matched built-in workflows for **UE 5.8 and 5.9**.
 
 ## Quick start
 
@@ -17,4 +17,4 @@ For multiple concurrent editors or offline workflow lookup, see [setup.md](skill
 
 - Manifest, bridge & UI: [`plugin.json`](plugin.json) · [`mcp_config.json`](mcp_config.json) · [`scripts/unreal-mcp-server.mjs`](scripts/unreal-mcp-server.mjs) · [`assets/settings.html`](assets/settings.html)
 - Skills: [`unreal-mcp`](skills/unreal-mcp/SKILL.md) · [`unreal-engine-workflows`](skills/unreal-engine-workflows/SKILL.md) · [`create-toolset`](skills/create-toolset/SKILL.md) · [`unreal-skill`](skills/unreal-skill/SKILL.md)
-- Provenance & license: [`UPSTREAM.md`](UPSTREAM.md) · [`LICENSE`](LICENSE)
+- Provenance & license: [`UPSTREAM.md`](UPSTREAM.md) · [`LICENSE`](LICENSE) · [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
