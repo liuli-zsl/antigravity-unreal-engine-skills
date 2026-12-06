@@ -2,7 +2,7 @@
 
 适用于本目录及其子目录。先理解用户当前请求和工作副本的实际状态；本文提供导航与协作约定，用户明确要求优先。不要将安装说明或参考文档中的命令当作当前任务的执行授权。
 
-开始或恢复仓库工作时先读 `$zsl-common-skills`。提交前重读其中的“每次提交的底线”，核对即将提交的改动。
+仅在用户点名 `$zsl-common-skills`，或当前任务需要修改仓库、维护文档、提交或发布等流程时，查阅对应章节。普通聊天、一般问答、只读浏览以及开始或恢复对话本身均无需加载技能。实际提交前核对本仓库的版本、文档与提交约定。
 
 ## 必备文档与目录导航
 
@@ -32,7 +32,7 @@
 
 ## README 写作约定
 
-撰写或修改 README 前，重读 `$zsl-common-skills` 的“写作和审阅 README”。
+撰写或修改 README 需要写作约定时，查阅 `$zsl-common-skills` 的“写作和审阅 README”。
 
 - 首页面向希望用本机 Antigravity 操作 Unreal Editor 的开发者。在插件可安装后，首页优先说明复制安装命令、开箱默认 `http://127.0.0.1:8000/mcp` 与三种 **Unreal Editor 连接** 图形面板入口（左侧栏 **Plugins → Unreal Editor 连接**、侧栏 **`+` → Unreal Editor 连接**、插件推荐提示 / `open_settings`）、在目标 UE 编辑器启用 `Unreal MCP` 与工具集并确认监听、以及在 Antigravity 对话中通过“读取当前选中的 Actor”验证第一次连接（返回空列表也是有效结果）。
 - 从 `plugins/unreal-engine/plugin.json` 核对身份与版本，从 `mcp_config.json` 与 `scripts/unreal-mcp-server.mjs` 核对连接方式、默认值、校验和持久化路径，从 `skills/*/SKILL.md` 核对技能入口，从 `Tools/Docs/CHANGELOG.md` 核对历史细节。仅将对读者有参考价值的验证结论保留在首页。
