@@ -67,7 +67,7 @@ need to find the toolset. Follow the route the server offers:
 | Advertised tools | How to obtain the schema |
 | --- | --- |
 | `describe_toolset` (UE 5.8) | Pass the exact toolset name in `toolset_name`. Read the selected tool's schema. |
-| `describe_toolsets` and `describe_tools` (UE 5.9 Preview) | List tools with `toolset_names` (an array). For a known tool, pass its qualified name in the `tool_names` array to `describe_tools`. To fetch schemas for a whole toolset, pass `include_schemas: true` to `describe_toolsets`. |
+| `describe_toolsets` and `describe_tools` (UE 5.9) | List tools with `toolset_names` (an array). For a known tool, pass its qualified name in the `tool_names` array to `describe_tools`. To fetch schemas for a whole toolset, pass `include_schemas: true` to `describe_toolsets`. |
 | Domain tool exposed directly (tool search disabled) | Read its advertised schema and call its native handle directly. |
 
 In tool-search mode, use `call_tool` with the returned toolset name in

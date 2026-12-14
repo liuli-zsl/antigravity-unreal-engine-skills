@@ -2,7 +2,7 @@
 
 适用于本目录及其子目录。先理解用户当前请求和工作副本的实际状态；本文提供导航与协作约定，用户明确要求优先。不要将安装说明或参考文档中的命令当作当前任务的执行授权。
 
-仅在用户点名 `$zsl-common-skills`，或当前任务需要修改仓库、维护文档、提交或发布等流程时，查阅对应章节。普通聊天、一般问答、只读浏览以及开始或恢复对话本身均无需加载技能。实际提交前核对本仓库的版本、文档与提交约定。
+实际提交前核对本仓库的版本、文档与提交约定。
 
 ## 必备文档与目录导航
 
@@ -31,8 +31,6 @@
 - 仓库不配置 `.agents/plugins.json`（避免工作区插件与全局安装副本重名冲突而被静默丢弃），不自动生成 hooks 或常驻 `rules/AGENTS.md`。
 
 ## README 写作约定
-
-撰写或修改 README 需要写作约定时，查阅 `$zsl-common-skills` 的“写作和审阅 README”。
 
 - 首页面向希望用本机 Antigravity 操作 Unreal Editor 的开发者。在插件可安装后，首页优先说明复制安装命令、开箱默认 `http://127.0.0.1:8000/mcp` 与三种 **Unreal Editor 连接** 图形面板入口（左侧栏 **Plugins → Unreal Editor 连接**、侧栏 **`+` → Unreal Editor 连接**、插件推荐提示 / `open_settings`）、在目标 UE 编辑器启用 `Unreal MCP` 与工具集并确认监听、以及在 Antigravity 对话中通过“读取当前选中的 Actor”验证第一次连接（返回空列表也是有效结果）。
 - 从 `plugins/unreal-engine/plugin.json` 核对身份与版本，从 `mcp_config.json` 与 `scripts/unreal-mcp-server.mjs` 核对连接方式、默认值、校验和持久化路径，从 `skills/*/SKILL.md` 核对技能入口，从 `Tools/Docs/CHANGELOG.md` 核对历史细节。仅将对读者有参考价值的验证结论保留在首页。
@@ -69,6 +67,8 @@ git ls-files -- Tools/Docs/Plan/
 - 编译、Live Coding 及间接触发编译的脚本需用户明确授权；只读检查不修改资产、不停止 PIE、不保存工程。
 
 ## 验证与交付
+
+维护工作流时，分别以 `--version` 检查系列清单、以 `--engine` 检查具体安装。UE 5.9 的 81 项是多个构建的合集，文件缺失时保留其他构建已验证的条目。核对 `WidgetAnimationSkill` 的新旧路径、实际提供模块和 `[source missing]` 标记。现场可用性以目标工程返回的 `ListSkills` 和 `GetSkills` 为准。 修改后运行 `python -B -m unittest discover -s tests -v`。
 
 区分四个验证层级并在交付与文档中分开记录：
 1. **静态检查**：JSON 解析、Markdown 相对链接与锚点、技能 frontmatter、残留平台词筛查、离线查找脚本单元测试。

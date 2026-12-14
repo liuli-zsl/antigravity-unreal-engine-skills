@@ -40,6 +40,8 @@ class McpClientProcess:
             },
         )
         assert "result" in resp, resp
+        manifest = json.loads((PACKAGE / "plugin.json").read_text(encoding="utf-8"))
+        assert resp["result"]["serverInfo"]["version"] == manifest["version"]
         self.notify("notifications/initialized")
         return self
 
