@@ -2,7 +2,9 @@
 
 English | [简体中文](README.zh-CN.md)
 
-Current version: **0.1.10**. Unofficial Antigravity adaptation of Epic Games' Unreal Engine Skills (3.1.2) and version-matched built-in workflows for **UE 5.8 and 5.9**.
+Current version: **0.1.11**. Unofficial Antigravity adaptation of Epic Games' Unreal Engine Skills (3.1.2) and version-matched built-in workflows for **UE 5.8 and 5.9**.
+
+[Run editor Python with AI agents](skills/unreal-mcp/references/python-agents.md). Check the engine version with a read-only script, then choose the matching toolset registration and test workflow.
 
 ## Quick start
 

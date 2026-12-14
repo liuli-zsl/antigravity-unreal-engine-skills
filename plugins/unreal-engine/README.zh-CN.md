@@ -2,7 +2,9 @@
 
 [English](README.md) | 简体中文
 
-当前版本 **0.1.10**。基于 Epic Games 的 Unreal Engine Skills（3.1.2）与 UE 5.8 / 5.9 内置工作流目录改编的 Antigravity 非官方插件。
+当前版本 **0.1.11**。基于 Epic Games 的 Unreal Engine Skills（3.1.2）与 UE 5.8 / 5.9 内置工作流目录改编的 Antigravity 非官方插件。
+
+[用 AI 智能体运行编辑器 Python](skills/unreal-mcp/references/python-agents.md)。先用只读示例核对引擎版本，再按版本选择工具集注册和测试方式。
 
 ## 最短使用路径
 
